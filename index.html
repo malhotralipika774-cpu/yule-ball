@@ -188,6 +188,75 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 body.player .hero{display:none}
 body.player main{padding-left:0;padding-right:0;max-width:none}
 .player .foot{margin-bottom:140px}
+
+/* ===== magic v2 ===== */
+#magic{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app,.topbar,.tabs,.fab{position:relative;z-index:1}
+.topbar{position:sticky}.tabs,.fab{position:fixed}
+#magic .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.1;transform:scale(.6)}to{opacity:1;transform:scale(1.4)}}
+#magic .mt{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffd36b;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(30px,-105vh)}}
+#magic .cd{position:absolute;width:7px;height:22px;background:#f6ead0;border-radius:2px;opacity:.35;animation:flick 3s ease-in-out infinite alternate}
+#magic .cd b{position:absolute;left:-2px;top:-12px;width:11px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb02e 60%,transparent 70%);filter:blur(.3px);animation:fl .4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(1.15,1.25) translateY(-1px)}}
+.spark.tiny{width:4px;height:4px;box-shadow:0 0 6px #ffd36b;animation-duration:.8s}
+.shim{background:linear-gradient(90deg,var(--c1,#9b1d2a) 0%,var(--c2,#d4892b) 45%,var(--c1,#9b1d2a) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 5s linear infinite}
+.bigname.shim{--c1:#e8b84a;--c2:#fff6d6}
+@keyframes shim{to{background-position:-220% 0}}
+.unfurl{animation:unfurl .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unfurl{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-10px) scaleY(.96);opacity:.3}to{clip-path:inset(0 0 0 0 round 14px);transform:none;opacity:1}}
+.ink{opacity:0;filter:blur(4px);animation:inkin .7s forwards}
+@keyframes inkin{to{opacity:1;filter:none}}
+/* sealed secret */
+.vault{min-height:150px;background:linear-gradient(170deg,#3a2614,#1d120a);padding:18px;text-align:center}
+.vault .sealwrap{position:absolute;left:50%;top:38%;width:78px;height:78px;margin:-39px 0 0 -39px;z-index:3;transition:opacity .4s .5s}
+.vault .half{position:absolute;top:0;width:39px;height:78px;background:radial-gradient(circle at 100% 40%,#c4303f,#7a0f1c);transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.vault .half.l{left:0;border-radius:39px 0 0 39px}
+.vault .half.r{right:0;border-radius:0 39px 39px 0;background:radial-gradient(circle at 0 40%,#c4303f,#7a0f1c)}
+.vault .sealtxt{position:absolute;inset:0;display:grid;place-items:center;font:34px "IM Fell English",serif;color:#ffd9a0;transition:opacity .2s}
+.vault .cover{position:absolute;left:0;right:0;bottom:14px;inset:auto 0 14px 0;background:none;color:var(--gold)}
+.vault .inside{display:block;opacity:0;transform:scale(.96);transition:opacity .6s .35s,transform .6s .35s}
+.vault .inside .stext{display:block;margin-top:6px}
+.vault.show .half.l{transform:translate(-70px,30px) rotate(-40deg);opacity:0}
+.vault.show .half.r{transform:translate(70px,30px) rotate(40deg);opacity:0}
+.vault.show .sealtxt,.vault.show .cover{opacity:0}
+.vault.show .inside{opacity:1;transform:none}
+.vault.show .sealwrap{pointer-events:none}
+/* owl */
+.owl{position:fixed;z-index:62;left:-140px;top:30%;pointer-events:none;animation:owlfly 2s cubic-bezier(.4,.1,.6,1) forwards}
+.owl .wing{transform-origin:60px 40px;animation:flap .22s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.6)}}
+@keyframes owlfly{0%{transform:translate(0,40px)}50%{transform:translate(60vw,-40px)}100%{transform:translate(calc(100vw + 280px),20px)}}
+/* welcome */
+.pre{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;height:0;overflow:visible}
+.p1{animation:ghost 1.6s .2s}
+.p2{animation:ghost 1.6s 1.6s}
+@keyframes ghost{0%{opacity:0;transform:translateY(10px)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.youare{animation-delay:3.1s!important}
+.crestwrap{position:relative;width:180px;height:180px;display:grid;place-items:center;margin:10px auto}
+.crestwrap .crest{margin:0;animation-delay:3.7s!important}
+.orbit{position:absolute;inset:0;animation:spin 7s linear infinite;opacity:0;animation-name:spin,appear;animation-duration:7s,1s;animation-delay:0s,3.9s;animation-fill-mode:none,forwards;animation-iteration-count:infinite,1}
+.orbit i{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 12px #ffd36b;transform-origin:4px 90px}
+.orbit i:nth-child(2){transform:rotate(60deg)}.orbit i:nth-child(3){transform:rotate(120deg)}.orbit i:nth-child(4){transform:rotate(180deg)}.orbit i:nth-child(5){transform:rotate(240deg)}.orbit i:nth-child(6){transform:rotate(300deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{to{opacity:1}}
+.bigname{animation-delay:4.3s!important}
+.full .role{animation-delay:4.7s!important}
+.full .go{animation-delay:5.2s!important;box-shadow:0 0 24px #9b1d2a88}
+/* envelope glow + burst */
+.env::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#e8b84a33,transparent 65%);z-index:-1;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.6}}
+.env .wax{animation:waxpulse 2s ease-in-out infinite}
+@keyframes waxpulse{50%{box-shadow:0 0 22px #ff6b7a,0 3px 0 #0005}}
+.env.open .letter{box-shadow:0 0 50px #ffe9a8,0 0 120px #e8b84a}
+.tabs button.on .ic{filter:drop-shadow(0 0 8px #e8b84a)}
+.bigname.shim{animation:fadeup .8s 4.3s forwards,shim 5s linear infinite!important;opacity:0}
+.vault{min-height:190px}
+.vault .sealwrap{top:72px}
+.vault .cover{top:auto!important;bottom:16px!important;height:auto;display:block}
+.vault .cover{transition:none!important}.vault.show .cover{visibility:hidden!important}
+.unfurl{animation-fill-mode:backwards!important}
 </style>
 <main id="app">
 <section class="card" id="start">
@@ -297,18 +366,16 @@ function newCount(){return Math.max(0,Math.min(st.round,3)-(st.readR||1));}
 function tabs(){const n=newCount();const t=(id,ic,label,b)=>'<button type="button" data-tab="'+id+'" class="'+(st.tab===id?'on':'')+'" aria-current="'+(st.tab===id?'page':'false')+'"><span class="ic" aria-hidden="true">'+ic+'</span>'+label+(b?'<span class="badge">'+b+' new</span>':'')+'</button>';
 return '<nav class="tabs" aria-label="Sections">'+t('story','📜','My story')+t('clues','🔎','Clues',n)+t('sus','🕵️','Suspects')+'</nav>';}
 
-function welcome(c){return '<div class="full"><div class="youare">Tonight, you are…</div><div class="crest" style="--glow:hsl('+hue(c)+' 80% 60% / .6);background:radial-gradient(circle at 35% 30%,hsl('+hue(c)+' 55% 45%),hsl('+hue(c)+' 60% 20%))">'+esc(c.name.replace(/^(Professor|Madam|Mr|Mrs) /,'').split(' ').map(w=>w[0]).slice(0,2).join(''))+'</div><div class="bigname">'+esc(c.name)+'</div><div class="role">'+esc(c.role)+'</div><button type="button" class="go" id="goIn">Open my secret file</button>'+(c.killer?'':'')+'</div>';}
+function welcome(c){const h=hue(c);return '<div class="full"><div class="pre p1">The candles flicker…</div><div class="pre p2">Your envelope whispers a name…</div><div class="youare">Tonight, you are…</div><div class="crestwrap"><div class="orbit"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="crest" style="--glow:hsl('+h+' 80% 60% / .6);background:radial-gradient(circle at 35% 30%,hsl('+h+' 55% 45%),hsl('+h+' 60% 20%))">'+esc(c.name.replace(/^(Professor|Madam|Mr|Mrs) /,'').split(' ').map(w=>w[0]).slice(0,2).join(''))+'</div></div><div class="bigname shim">'+esc(c.name)+'</div><div class="role">'+esc(c.role)+'</div><button type="button" class="go" id="goIn">Open my secret file</button></div>';}
 
+function inkify(t){let i=0;return esc(t).split(/(?<=[.!?…])\s+/).map(x=>'<span class="ink" style="animation-delay:'+(0.5+0.35*i++)+'s">'+x+' </span>').join('');}
 function storyTab(c){
-let h='';
-h+='<details class="card fold"'+(st.readIntro?'':' open')+' id="introFold"><summary>What happened tonight</summary>'+INTRO.replace(/^<section class="card"><h2>What happened tonight<\/h2>/,'').replace(/<\/section>$/,'')+'</details>';
-h+='<section class="card panel">'+'<h2>'+esc(c.name)+'</h2><p class="meta">'+esc(c.role)+'</p>';
-h+='<h3>How to play you</h3><p>'+esc(c.play)+'</p>'+(c.line?'<div class="quote">Say it: '+esc(c.line)+'</div>':'');
-h+='<h3>Your story</h3><p>'+esc(c.story)+'</p>';
-h+='<div class="whisper">'+esc(c.gossip)+'</div>';
-h+='<button type="button" class="vault" id="vault" aria-expanded="false"><b>'+(c.killer?'The truth. Never let anyone see this.':'Your secret. Protect it.')+'</b><p>'+esc(c.killer?c.truth:c.secret)+'</p><span class="cover">🔒 Tap to reveal your secret<br><small>Make sure nobody is looking</small></span></button>';
-h+='</section>';
+const first=!st.inked;let h='';
+h+='<section class="card panel unfurl"><h2 class="shim">Your story</h2><p>'+(first?inkify(c.story):esc(c.story))+'</p></section>';
+h+='<section class="card panel unfurl" style="animation-delay:.25s"><h2 class="shim">Gossip you heard</h2><div class="whisper">'+esc(c.gossip)+'</div></section>';
+h+='<section class="card panel unfurl" style="animation-delay:.5s"><h2 class="shim">'+(c.killer?'The truth':'Your secret')+'</h2><button type="button" class="vault" id="vault" aria-expanded="false"><span class="sealwrap" aria-hidden="true"><span class="half l"></span><span class="half r"></span><span class="sealtxt">'+(c.killer?'✦':'S')+'</span></span><span class="cover">Tap to break the seal<br><small>Make sure nobody is looking</small></span><span class="inside"><b>'+(c.killer?'You are the killer. Never let anyone see this.':'Protect it at all costs.')+'</b><span class="stext">'+esc(c.killer?c.truth:c.secret)+'</span></span></button></section>';
 h+='<p class="foot">'+(st.round<4?'When the host says a spell, tap <b>Cast a spell</b>.':'')+'<br><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
+if(first){st.inked=true;save();}
 return h;}
 function cluesTab(c){
 let h='';const fresh=st.freshR||0;
@@ -343,7 +410,7 @@ document.body.appendChild(d);const close=()=>d.remove();d.addEventListener('clic
 const inp=d.querySelector('#spellIn');setTimeout(()=>inp.focus(),50);
 d.querySelector('#spellForm').addEventListener('submit',e=>{e.preventDefault();const v=S(inp.value),r=SPELLS[v],err=d.querySelector('#spellErr');
  if(v===VOTESPELL){if(st.round<3){err.textContent='Not yet. The vote comes after the last round.';d.querySelector('.in').classList.add('shake');setTimeout(()=>d.querySelector('.in').classList.remove('shake'),400);return;}close();st.voteEnd=Date.now()+VOTE_MS;save();buzz([40,60,40]);render();window.scrollTo(0,0);return;}
- if(r&&r>st.round){close();st.round=r;st.freshR=r;st.tab='clues';save();buzz([30,50,90]);flash(inp.value.trim().toUpperCase()+'!');setTimeout(()=>{render();window.scrollTo(0,0);},450);}
+ if(r&&r>st.round){close();st.round=r;st.freshR=r;st.tab='clues';save();buzz([30,50,90]);flash(inp.value.trim().toUpperCase()+'!');setTimeout(owl,700);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
  else{err.textContent=r?'You\'ve already cast that one. Wait for the next spell.':'Nothing happens… wait for the host to say the spell.';const i=d.querySelector('.in');i.classList.add('shake');buzz(80);setTimeout(()=>i.classList.remove('shake'),400);}
 });}
 function revealCard(c){
@@ -364,6 +431,14 @@ const opts=C.filter(x=>x.code!==c.code).map(x=>'<button type="button" class="vb'
 const R=64,L=2*Math.PI*R;
 return '<div class="vote" id="top"><h2>Who killed '+esc(VICTIM)+'?</h2><p style="color:var(--soft)">Point your wand. You can change your mind until the timer runs out.</p><div class="ring" id="ring"><svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="arc" cx="75" cy="75" r="'+R+'" fill="none" stroke="#e8b84a" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+L+'" stroke-dashoffset="0"/></svg><div class="t" id="vcd">1:00</div></div><div class="locked-in" id="lk">'+(st.vote?'Locked in: '+esc(ALL[st.vote].name):'Tap a suspect')+'</div><div class="vgrid2">'+opts+'</div><p class="foot">Playing as '+esc(c.name)+'</p></div>';}
 
+function owl(){const o=document.createElement('div');o.className='owl';o.innerHTML='<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g class="wing"><path d="M60 40 C30 10 10 18 2 30 C20 30 35 38 50 46z" fill="#d8c3a0"/><path d="M60 40 C90 10 110 18 118 30 C100 30 85 38 70 46z" fill="#d8c3a0"/></g><ellipse cx="60" cy="46" rx="14" ry="18" fill="#eadcc2"/><circle cx="55" cy="40" r="4" fill="#2a1a0e"/><circle cx="65" cy="40" r="4" fill="#2a1a0e"/><path d="M58 46l2 4 2-4z" fill="#c8902b"/><rect x="50" y="64" width="20" height="13" rx="1" fill="#fffaf0" stroke="#9b1d2a"/><circle cx="60" cy="70" r="3" fill="#9b1d2a"/></svg>';document.body.appendChild(o);setTimeout(()=>o.remove(),2200);}
+function magicLayer(){if(document.getElementById('magic'))return;const m=document.createElement('div');m.id='magic';m.setAttribute('aria-hidden','true');let h='';
+for(let i=0;i<45;i++)h+='<i class="st" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(2+Math.random()*3)+'s"></i>';
+for(let i=0;i<16;i++)h+='<i class="mt" style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*12)+'s;animation-duration:'+(10+Math.random()*10)+'s"></i>';
+for(let i=0;i<6;i++)h+='<i class="cd" style="left:'+(6+i*16+Math.random()*6)+'%;top:'+(8+Math.random()*60)+'%;animation-delay:'+(Math.random()*3)+'s"><b></b></i>';
+m.innerHTML=h;document.body.prepend(m);
+document.addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<7;i++){const s=document.createElement('i');s.className='spark tiny';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';const a=Math.random()*6.28,d=20+Math.random()*40;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900);}},{passive:true});}
+
 function render(){
 if(st.code===HOST){document.body.classList.remove('player');app.innerHTML=renderHost();}
 else if(ALL[st.code])app.innerHTML=renderChar(ALL[st.code]);
@@ -377,7 +452,7 @@ function bindStart(){
 const f=document.getElementById('codeForm');
 f.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('codeIn').value);
 if(v===HOST){st.code=v;save();render();window.scrollTo(0,0);return;}
-if(ALL[v]){if(st.code!==v){st.seen=false;}st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>{render();window.scrollTo(0,0);},1100);}
+if(ALL[v]){if(st.code!==v){st.seen=false;}st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>sparks(36),450);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
 else{document.getElementById('codeErr').textContent='That code isn\'t right. Check your card and try again.';const fm=document.getElementById('start');fm.classList.add('shake');buzz(80);setTimeout(()=>fm.classList.remove('shake'),400);}});
 }
 function bindCommon(){
@@ -385,7 +460,7 @@ const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('
 on('swap',()=>{st.code='';st.seen=false;save();render();window.scrollTo(0,0);});
 on('goIn',()=>{st.seen=true;st.tab='story';save();render();window.scrollTo(0,0);});
 on('castBtn',spellSheet);
-on('vault',e=>{const v=e.currentTarget;v.classList.toggle('show');v.setAttribute('aria-expanded',v.classList.contains('show'));if(v.classList.contains('show'))buzz(15);});
+on('vault',e=>{const v=e.currentTarget;v.classList.toggle('show');v.setAttribute('aria-expanded',v.classList.contains('show'));if(v.classList.contains('show')){buzz([20,30,20]);sparks(18);}});
 const fo=document.getElementById('introFold');if(fo)fo.addEventListener('toggle',()=>{if(!fo.open&&!st.readIntro){st.readIntro=true;save();}});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const was=st.tab;st.tab=b.dataset.tab;if(was==='clues'&&st.tab!=='clues')st.freshR=0;if(st.tab==='story')st.readIntro=true;save();render();window.scrollTo(0,0);}));
 document.querySelectorAll('[data-sus]').forEach(b=>b.addEventListener('click',()=>{st.sus=st.sus||{};const k=b.dataset.sus,l=Number(b.dataset.l);st.sus[k]=st.sus[k]===l?undefined:l;save();buzz(10);const y=window.scrollY;render();window.scrollTo(0,y);}));
@@ -397,6 +472,7 @@ const hv=document.getElementById('hVote');if(hv)hv.addEventListener('click',()=>
 const rt=document.getElementById('resetT');if(rt)rt.addEventListener('click',()=>{st.t={};save();render();});
 const t20=document.getElementById('t20');if(t20){t20.addEventListener('click',()=>startT(20));document.getElementById('t25').addEventListener('click',()=>startT(15));document.getElementById('tStop').addEventListener('click',()=>{if(tmr)clearInterval(tmr);tmr=null;});}
 }
+magicLayer();
 render();
 connect();
 }
