@@ -6,7 +6,7 @@
 <title>The Yule Ball poisoning</title>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{color-scheme:dark;--sky:#0d1024;--sky2:#1c1f3f;--parch:#f3e6c8;--parch2:#e6d3a8;--ink:#2a1a0e;--gold:#e8b84a;--wax:#9b1d2a;--soft:#b9b3d6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -292,6 +292,51 @@ body.player main{padding-left:0;padding-right:0;max-width:none}
 .vault .stext{opacity:1}
 .vault.show:not(.done) .stext{animation:inkin 1s .5s both}
 .vault .hide{display:block;margin-top:10px;color:#c9b58a;font-size:13px;font-style:italic}
+
+/* ===== Hogwarts theme ===== */
+.hp-font{font-family:"Cinzel","IM Fell English",serif}
+.player .card{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.5),inset 0 0 8px rgba(80,40,10,.55),0 12px 30px #000b;border-radius:3px;clip-path:polygon(0.0% 0.5%,3.8% 0.2%,7.7% 1.0%,11.5% 0.1%,15.4% 0.9%,19.2% 0.6%,23.1% 0.1%,26.9% 0.8%,30.8% 0.1%,34.6% 0.7%,38.5% 0.1%,42.3% 0.1%,46.2% 0.7%,50.0% 1.3%,53.8% 0.2%,57.7% 0.4%,61.5% 1.0%,65.4% 1.5%,69.2% 0.9%,73.1% 0.6%,76.9% 1.6%,80.8% 0.1%,84.6% 1.4%,88.5% 0.5%,92.3% 0.2%,96.2% 0.2%,100.0% 0.5%,99.2% 3.8%,99.8% 7.7%,99.4% 11.5%,99.4% 15.4%,99.6% 19.2%,99.5% 23.1%,99.9% 26.9%,99.9% 30.8%,99.8% 34.6%,99.3% 38.5%,99.6% 42.3%,99.7% 46.2%,99.4% 50.0%,99.6% 53.8%,99.7% 57.7%,99.2% 61.5%,99.3% 65.4%,99.8% 69.2%,99.4% 73.1%,99.5% 76.9%,99.2% 80.8%,99.3% 84.6%,99.7% 88.5%,99.1% 92.3%,99.9% 96.2%,100.0% 99.3%,96.2% 98.8%,92.3% 99.8%,88.5% 99.2%,84.6% 99.9%,80.8% 98.9%,76.9% 98.8%,73.1% 99.1%,69.2% 98.6%,65.4% 99.5%,61.5% 98.9%,57.7% 99.0%,53.8% 99.1%,50.0% 99.3%,46.2% 98.7%,42.3% 98.5%,38.5% 99.2%,34.6% 98.9%,30.8% 99.9%,26.9% 98.9%,23.1% 99.0%,19.2% 98.4%,15.4% 98.7%,11.5% 99.5%,7.7% 99.4%,3.8% 98.9%,0.0% 100.0%,0.4% 96.2%,0.2% 92.3%,0.1% 88.5%,0.1% 84.6%,0.7% 80.8%,0.1% 76.9%,0.2% 73.1%,0.4% 69.2%,0.8% 65.4%,0.1% 61.5%,0.4% 57.7%,0.5% 53.8%,0.8% 50.0%,0.8% 46.2%,0.8% 42.3%,0.3% 38.5%,0.4% 34.6%,0.3% 30.8%,0.8% 26.9%,0.9% 23.1%,0.1% 19.2%,0.2% 15.4%,0.2% 11.5%,0.2% 7.7%,0.5% 3.8%)}
+.player .card h2{color:#7a1420}
+.tome{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.hbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:12px 18px;border-radius:10px;text-align:left;
+ background:linear-gradient(180deg,#6b121c,#3d070d);color:#f3d27a;border:2px solid #c8962f;box-shadow:inset 0 0 0 4px #3d070d,inset 0 0 0 5px #c8962f66,0 8px 20px #000a;
+ font:600 20px "Cinzel","IM Fell English",serif;letter-spacing:.06em;text-transform:uppercase;position:relative;overflow:hidden}
+.hbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff3c455 50%,transparent 70%);transform:translateX(-120%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+.hbtn .hic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d98a,#a87a2a);color:#3d070d;font-size:22px;box-shadow:0 0 12px #e8b84a88}
+.hbtn .lbl{flex:1}
+.hbtn .lbl small{display:block;font:italic 14px "EB Garamond",serif;letter-spacing:0;text-transform:none;color:#e9c98a;margin-top:2px}
+.hbtn .chev{font-size:18px;transition:transform .3s}
+.hbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.hbtn[aria-expanded="true"]{border-radius:10px 10px 0 0}
+.hpanel{margin-top:-14px;padding:24px 22px 22px;position:relative}
+.hpanel.opening{animation:unroll .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+/* parchment letter */
+.letter{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.55),inset 0 0 8px rgba(80,40,10,.6),0 12px 30px #000b;clip-path:polygon(0.0% 0.7%,3.3% 0.3%,6.7% 0.0%,10.0% 0.5%,13.3% 0.4%,16.7% 0.7%,20.0% 1.1%,23.3% 0.8%,26.7% 0.6%,30.0% 0.7%,33.3% 0.8%,36.7% 0.1%,40.0% 1.1%,43.3% 0.9%,46.7% 1.0%,50.0% 1.0%,53.3% 0.5%,56.7% 0.5%,60.0% 0.1%,63.3% 0.8%,66.7% 0.1%,70.0% 0.1%,73.3% 0.3%,76.7% 0.2%,80.0% 0.4%,83.3% 0.1%,86.7% 0.0%,90.0% 0.2%,93.3% 0.1%,96.7% 0.4%,100.0% 0.0%,99.4% 3.3%,99.6% 6.7%,99.9% 10.0%,99.8% 13.3%,99.7% 16.7%,99.7% 20.0%,99.9% 23.3%,99.4% 26.7%,99.3% 30.0%,99.7% 33.3%,99.7% 36.7%,99.9% 40.0%,99.9% 43.3%,99.8% 46.7%,99.8% 50.0%,99.4% 53.3%,99.9% 56.7%,100.0% 60.0%,99.3% 63.3%,99.6% 66.7%,99.9% 70.0%,99.6% 73.3%,100.0% 76.7%,99.6% 80.0%,99.3% 83.3%,99.4% 86.7%,99.5% 90.0%,99.8% 93.3%,99.7% 96.7%,100.0% 99.8%,96.7% 99.1%,93.3% 99.4%,90.0% 99.1%,86.7% 99.6%,83.3% 99.7%,80.0% 99.0%,76.7% 98.8%,73.3% 99.0%,70.0% 99.0%,66.7% 99.0%,63.3% 99.1%,60.0% 99.7%,56.7% 99.4%,53.3% 99.6%,50.0% 100.0%,46.7% 100.0%,43.3% 99.7%,40.0% 99.7%,36.7% 99.2%,33.3% 98.9%,30.0% 99.5%,26.7% 98.9%,23.3% 98.8%,20.0% 98.9%,16.7% 99.6%,13.3% 99.7%,10.0% 99.7%,6.7% 99.8%,3.3% 99.8%,0.0% 99.3%,0.6% 96.7%,0.6% 93.3%,0.3% 90.0%,0.5% 86.7%,0.6% 83.3%,0.1% 80.0%,0.5% 76.7%,0.7% 73.3%,0.6% 70.0%,0.5% 66.7%,0.3% 63.3%,0.1% 60.0%,0.6% 56.7%,0.2% 53.3%,0.6% 50.0%,0.7% 46.7%,0.3% 43.3%,0.3% 40.0%,0.7% 36.7%,0.5% 33.3%,0.1% 30.0%,0.1% 26.7%,0.1% 23.3%,0.7% 20.0%,0.6% 16.7%,0.1% 13.3%,0.6% 10.0%,0.7% 6.7%,0.5% 3.3%)}
+.letter::before,.letter::after{content:"";position:absolute;width:44px;height:44px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M4 56 V22 Q4 4 22 4 H56' fill='none' stroke='%23a87a2a' stroke-width='2'/><path d='M10 56 V26 Q10 10 26 10 H56' fill='none' stroke='%23a87a2a' stroke-width='1'/><circle cx='22' cy='22' r='3' fill='%23a87a2a'/><path d='M22 14 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z' fill='%23c8962f'/></svg>") no-repeat center/contain;top:10px;left:10px}
+.letter::after{left:auto;right:10px;transform:scaleX(-1)}
+.lhead{text-align:center;font:600 13px "Cinzel",serif;letter-spacing:.18em;color:#7a4a14;text-transform:uppercase;margin:4px 34px 10px}
+.lhead b{display:block;font:22px "IM Fell English",serif;letter-spacing:0;text-transform:none;color:#7a1420;margin-top:4px}
+.letter .beats li{border-bottom-color:#b8925a66}
+.letter .beats li::before{color:#a87a2a}
+.signoff{text-align:right;font:italic 16px "IM Fell English",serif;color:#7a4a14;margin-top:10px}
+/* daily prophet */
+.prophet{background:#e8e2cf url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#1f1a14;font-family:"EB Garamond",serif;box-shadow:0 12px 30px #000b,inset 0 0 30px #00000022;clip-path:polygon(0.0% 0.4%,4.5% 0.5%,9.1% 0.1%,13.6% 0.0%,18.2% 1.0%,22.7% 0.6%,27.3% 0.5%,31.8% 0.9%,36.4% 0.4%,40.9% 0.9%,45.5% 0.8%,50.0% 0.2%,54.5% 0.3%,59.1% 0.3%,63.6% 0.2%,68.2% 0.6%,72.7% 0.3%,77.3% 0.4%,81.8% 0.1%,86.4% 0.9%,90.9% 0.4%,95.5% 0.5%,100.0% 0.6%,99.5% 4.5%,99.7% 9.1%,99.4% 13.6%,99.7% 18.2%,99.7% 22.7%,99.7% 27.3%,100.0% 31.8%,99.7% 36.4%,99.9% 40.9%,100.0% 45.5%,99.5% 50.0%,99.9% 54.5%,99.7% 59.1%,99.6% 63.6%,99.7% 68.2%,99.8% 72.7%,99.7% 77.3%,99.7% 81.8%,99.5% 86.4%,99.9% 90.9%,99.7% 95.5%,100.0% 99.8%,95.5% 99.7%,90.9% 99.2%,86.4% 99.5%,81.8% 99.4%,77.3% 99.2%,72.7% 99.1%,68.2% 99.6%,63.6% 99.4%,59.1% 99.5%,54.5% 99.5%,50.0% 99.3%,45.5% 99.5%,40.9% 99.5%,36.4% 99.5%,31.8% 99.1%,27.3% 99.3%,22.7% 99.1%,18.2% 99.1%,13.6% 99.7%,9.1% 99.4%,4.5% 99.1%,0.0% 99.2%,0.1% 95.5%,0.1% 90.9%,0.3% 86.4%,0.0% 81.8%,0.1% 77.3%,0.0% 72.7%,0.4% 68.2%,0.5% 63.6%,0.5% 59.1%,0.1% 54.5%,0.4% 50.0%,0.4% 45.5%,0.1% 40.9%,0.5% 36.4%,0.6% 31.8%,0.1% 27.3%,0.6% 22.7%,0.2% 18.2%,0.3% 13.6%,0.6% 9.1%,0.5% 4.5%);transform:rotate(-.6deg)}
+.prophet .mast{text-align:center;border-bottom:3px double #1f1a14;padding-bottom:6px;margin-bottom:8px}
+.prophet .mast b{display:block;font:30px "IM Fell English",serif;letter-spacing:.04em}
+.prophet .mast span{font:600 11px "Cinzel",serif;letter-spacing:.2em}
+.prophet .head{font:600 17px "Cinzel",serif;text-transform:uppercase;letter-spacing:.06em;margin:6px 0}
+.prophet p{font-size:18px;line-height:1.5;margin:0}
+.prophet p::first-letter{font:40px/0.9 "IM Fell English",serif;float:left;margin:4px 6px 0 0}
+/* secret envelope */
+.envl{background:linear-gradient(170deg,#e9d3a0,#cdae72);color:#3b2412;border-radius:0 0 8px 8px;box-shadow:0 12px 30px #000b,inset 0 0 30px #7a4a1444;text-align:center;overflow:hidden}
+.envl .vault{background:transparent;color:#3b2412;min-height:200px}
+.envl .vault .inside b{color:#7a1420;font-family:"Cinzel",serif;letter-spacing:.05em}
+.envl .vault .inside{background:#f6ead0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");padding:18px 16px;border-radius:4px;box-shadow:inset 0 0 20px #7a4a1444}
+.envl .vault .cover{color:#7a1420!important}
+.envl .vault .hide{color:#8a6a3a}
+.envl .sealtxt{font-family:"Cinzel",serif!important;font-weight:600}
 </style>
 <main id="app">
 <section class="card" id="start">
@@ -407,23 +452,16 @@ function welcome(c){const h=hue(c);return '<div class="full"><div class="pre p1"
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b class="tm">$1</b>');}
 function beatsHTML(c,anim){const bs=c.beats||[c.story];return '<ul class="beats">'+bs.map((x,i)=>'<li'+(anim?' class="ink" style="animation-delay:'+(0.7+i*0.55)+'s"':'')+'>'+rich(x)+'</li>').join('')+'</ul>';}
 function storyTab(c){
-const step=st.step||0,an=st.anim||0;let h='';
-// 1 story
-if(step<1)h+='<section class="card panel step-closed"><div class="scroll" aria-hidden="true"><span class="rod"></span><span class="paper">📜</span><span class="rod"></span></div><h2 class="shim">Your story</h2><p class="meta">Where you were tonight, and what you saw.</p><button type="button" class="reveal-btn" data-step="1">Unroll your story</button></section>';
-else h+='<section class="card panel'+(an===1?' unfurl':'')+'"><h2 class="shim">Your story</h2>'+beatsHTML(c,an===1)+'</section>';
-// 2 gossip
-if(step>=1){
- if(step<2)h+='<section class="card panel step-closed'+(an===1?' latefade':'')+'"><div class="note" aria-hidden="true">✉</div><h2 class="shim">A note for you</h2><p class="meta">Someone slipped a folded note into your pocket…</p><button type="button" class="reveal-btn" data-step="2">Read the gossip</button></section>';
- else h+='<section class="card panel'+(an===2?' whisperin':'')+'"><h2 class="shim">Gossip you heard</h2><div class="whisper"><span'+(an===2?' class="ink" style="animation-delay:.6s"':'')+'>'+esc(c.gossip)+'</span></div></section>';
-}else h+='<div class="ghostcard" aria-hidden="true">✉ ?</div>';
-// 3 secret
-if(step>=2){
- h+='<section class="card panel'+(an===2?' latefade':'')+'"><h2 class="shim">'+(c.killer?'The truth':'Your secret')+'</h2><button type="button" class="vault'+(step>=3?' show done':'')+'" id="vault" aria-expanded="'+(step>=3)+'"><span class="sealwrap" aria-hidden="true"><svg class="crack" viewBox="0 0 78 78"><path d="M39 4 L34 24 L44 34 L33 50 L41 74" fill="none" stroke="#2a0508" stroke-width="2.5"/></svg><span class="half l"></span><span class="half r"></span><span class="sealtxt">'+(c.killer?'✦':'S')+'</span></span><span class="cover">Tap the seal to break it<br><small>Make sure nobody is looking</small></span><span class="inside"><b>'+(c.killer?'You are the killer. Never let anyone see this.':'Protect it at all costs.')+'</b><span class="stext">'+esc(c.killer?c.truth:c.secret)+'</span><small class="hide">Tap to hide</small></span></button></section>';
-}else if(step>=1)h+='<div class="ghostcard" aria-hidden="true">🔒 ?</div>';
-else h+='<div class="ghostcard" aria-hidden="true">🔒 ?</div>';
-if(step>=3)h+='<p class="foot">'+(st.round<4?'When the host says a spell, tap <b>Cast a spell</b>.':'')+'<br><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
-else h+='<p class="foot"><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
-st.anim=0;
+const o=st.open||{},an=st.anim||'';let h='<div class="tome">';
+const btn=(k,ic,label,sub)=>'<button type="button" class="hbtn" data-open="'+k+'" aria-expanded="'+(!!o[k])+'"><span class="hic" aria-hidden="true">'+ic+'</span><span class="lbl">'+label+'<small>'+sub+'</small></span><span class="chev" aria-hidden="true">❯</span></button>';
+h+=btn('story','✒','Your story','Where you were, and what you saw');
+if(o.story)h+='<div class="hpanel letter'+(an==='story'?' opening':'')+'"><div class="lhead">Hogwarts School of Witchcraft and Wizardry<b>'+esc(c.name)+'</b></div>'+beatsHTML(c,an==='story')+'<div class="signoff">Keep this to yourself.</div></div>';
+h+=btn('gossip','🦉','Gossip','What the castle is whispering');
+if(o.gossip)h+='<div class="hpanel prophet'+(an==='gossip'?' opening':'')+'"><div class="mast"><b>The Daily Prophet</b><span>Special edition · Overheard tonight</span></div><p'+(an==='gossip'?' class="ink" style="animation-delay:.6s"':'')+'>'+esc(c.gossip)+'</p></div>';
+h+=btn('secret','🔒',c.killer?'The truth':'Your secret',c.killer?'You are the killer. Open in private':'Open only when nobody is looking');
+if(o.secret)h+='<div class="hpanel envl'+(an==='secret'?' opening':'')+'"><button type="button" class="vault'+(an==='secret'?'':' show done')+'" id="vault" aria-expanded="'+(an!=='secret')+'"><span class="sealwrap" aria-hidden="true"><svg class="crack" viewBox="0 0 78 78"><path d="M39 4 L34 24 L44 34 L33 50 L41 74" fill="none" stroke="#2a0508" stroke-width="2.5"/></svg><span class="half l"></span><span class="half r"></span><span class="sealtxt">H</span></span><span class="cover">Tap the seal to break it</span><span class="inside"><b>'+(c.killer?'You are the killer. Never let anyone see this.':'Protect it at all costs.')+'</b><span class="stext">'+esc(c.killer?c.truth:c.secret)+'</span><small class="hide">Tap to seal it again</small></span></button></div>';
+h+='</div><p class="foot">'+(st.round<4?'When the host says a spell, tap <b>Cast a spell</b>.':'')+'<br><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
+st.anim='';
 return h;}
 function cluesTab(c){
 let h='';const fresh=st.freshR||0;
@@ -494,22 +532,23 @@ else{st.code='';document.body.classList.remove('player');app.innerHTML=START;bin
 bindCommon();
 const tl=document.getElementById('hvtally');if(tl)tl.innerHTML=tallyHTML();
 if(document.getElementById('rv'))runReveal(ALL[st.code]);
+const nv=document.querySelector('.envl.opening #vault:not(.show)');if(nv)setTimeout(()=>nv.click(),900);
 if(st.tab==='clues'&&ALL[st.code]&&st.seen){if((st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}}
 }
 function bindStart(){
 const f=document.getElementById('codeForm');
 f.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('codeIn').value);
 if(v===HOST){st.code=v;save();render();window.scrollTo(0,0);return;}
-if(ALL[v]){if(st.code!==v){st.seen=false;st.step=0;st.sus={};st.notes={};}st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>sparks(36),450);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
+if(ALL[v]){if(st.code!==v){st.seen=false;st.open={};st.sus={};st.notes={};}st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>sparks(36),450);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
 else{document.getElementById('codeErr').textContent='That code isn\'t right. Check your card and try again.';const fm=document.getElementById('start');fm.classList.add('shake');buzz(80);setTimeout(()=>fm.classList.remove('shake'),400);}});
 }
 function bindCommon(){
 const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn);};
-on('swap',()=>{st.code='';st.seen=false;st.step=0;save();render();window.scrollTo(0,0);});
+on('swap',()=>{st.code='';st.seen=false;st.open={};save();render();window.scrollTo(0,0);});
 on('goIn',()=>{st.seen=true;st.tab='story';save();render();window.scrollTo(0,0);});
 on('castBtn',spellSheet);
 on('vault',e=>{const v=e.currentTarget;if(v.classList.contains('show')){v.classList.remove('show','done','burst');v.setAttribute('aria-expanded','false');return;}if(v.dataset.busy)return;v.dataset.busy='1';v.classList.add('cracking');buzz(40);setTimeout(()=>{v.classList.remove('cracking');v.classList.add('show','burst');v.setAttribute('aria-expanded','true');buzz([30,40,90]);sparks(28);delete v.dataset.busy;if((st.step||0)<3){st.step=3;save();}setTimeout(()=>v.classList.remove('burst'),800);},380);});
-document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.step);st.step=Math.max(st.step||0,n);st.anim=n;save();buzz([20,30,20]);sparks(20);const y=window.scrollY;render();window.scrollTo({top:y});setTimeout(()=>{const cards=document.querySelectorAll('.panel');const t=cards[n-1];if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},120);}));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.open;st.open=st.open||{};st.open[k]=!st.open[k];st.anim=st.open[k]?k:'';save();if(st.open[k]){buzz([20,30,20]);sparks(16);}const y=window.scrollY;render();window.scrollTo({top:y});if(st.open[k])setTimeout(()=>{const t=document.querySelector('[data-open="'+k+'"]');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},100);}));
 const fo=document.getElementById('introFold');if(fo)fo.addEventListener('toggle',()=>{if(!fo.open&&!st.readIntro){st.readIntro=true;save();}});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const was=st.tab;st.tab=b.dataset.tab;if(was==='clues'&&st.tab!=='clues')st.freshR=0;if(st.tab==='story')st.readIntro=true;save();render();window.scrollTo(0,0);}));
 document.querySelectorAll('[data-sus]').forEach(b=>b.addEventListener('click',()=>{st.sus=st.sus||{};const k=b.dataset.sus,l=Number(b.dataset.l);st.sus[k]=st.sus[k]===l?undefined:l;save();buzz(10);const y=window.scrollY;render();window.scrollTo(0,y);}));
