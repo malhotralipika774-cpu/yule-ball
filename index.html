@@ -78,13 +78,126 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--wax);font-weight:600;
 .howler{background:#7a1420;color:#ffe9c9;border-radius:12px;padding:14px;font-style:italic}
 .timer{font:40px "IM Fell English",serif;color:var(--wax)}
 </style>
+<style>
+/* ===== UX layer ===== */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.player main{padding-bottom:120px}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:18px auto 6px;perspective:800px}
+.env .back{position:absolute;inset:0;background:linear-gradient(160deg,#e9d6aa,#cdb07a);border-radius:8px;box-shadow:0 18px 40px #000a}
+.env .letter{position:absolute;left:8%;right:8%;top:12%;bottom:10%;background:#fffaf0;border-radius:4px;transition:transform .9s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center;font:20px "IM Fell English",serif;color:var(--wax)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#dcc08a,#c7a66d);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:2;border-radius:8px 8px 0 0}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#e3cc98,#c9a86f);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:3}
+.env .wax{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4303f,#7a0f1c);z-index:4;display:grid;place-items:center;color:#ffd9a0;font:30px "IM Fell English",serif;box-shadow:0 3px 0 #0005;transition:transform .5s,opacity .5s}
+.env.open .wax{transform:scale(1.5) rotate(25deg);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .letter{transform:translateY(-62%)}
+.env{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.teaser{display:flex;justify-content:center;gap:18px;margin:14px 0 4px;flex-wrap:wrap;color:#6b4a2a;font-style:italic;font-size:15px}
+.teaser span::before{content:"✦ ";color:var(--gold)}
+/* character reveal */
+.full{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 18px}
+.youare{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;animation:fadeup .8s .2s forwards}
+.crest{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font:56px "IM Fell English",serif;color:#fff3d6;margin:18px auto;box-shadow:0 0 0 6px #0004,0 0 60px var(--glow,#e8b84a88);opacity:0;animation:pop .9s .9s cubic-bezier(.2,1.4,.4,1) forwards}
+.bigname{font:clamp(40px,10vw,64px) "IM Fell English",serif;color:var(--gold);opacity:0;animation:fadeup .8s 1.5s forwards}
+.full .role{color:var(--soft);font-style:italic;opacity:0;animation:fadeup .8s 1.9s forwards}
+.full .go{margin-top:28px;opacity:0;animation:fadeup .8s 2.4s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.mono{display:inline-grid;place-items:center;border-radius:50%;color:#fff3d6;font-family:"IM Fell English",serif;flex:none}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:#0d1024ee;backdrop-filter:blur(8px);padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff14}
+.topbar .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.topbar .who b{font:20px "IM Fell English",serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{width:28px;height:6px;border-radius:3px;background:#ffffff22}
+.steps i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.rlabel{font-size:13px;color:var(--soft);font-style:italic;white-space:nowrap}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0d1ff2;backdrop-filter:blur(8px);border-top:1px solid #ffffff1a;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;color:var(--soft);border-radius:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;position:relative}
+.tabs button .ic{font-size:21px;line-height:1}
+.tabs button.on{color:var(--gold)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+.badge{position:absolute;top:8px;left:calc(50% + 10px);background:var(--wax);color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.fab{position:fixed;right:16px;bottom:78px;z-index:31;border-radius:999px;background:linear-gradient(135deg,#f3cf6a,#c8902b);color:#2a1a0e;font-weight:600;box-shadow:0 8px 24px #000a,0 0 24px #e8b84a66;padding:10px 18px;min-height:52px}
+.fab::before{content:"✦ "}
+/* cards inside player */
+.panel{animation:fadeup .4s}
+.quote{background:#fff6dd;border-radius:12px;padding:10px 14px;margin:8px 0;font-style:italic;position:relative}
+.whisper{background:#2b2244;color:#efe8ff;border-radius:12px;padding:12px 14px;margin-top:8px}
+.whisper::before{content:"🤫 Gossip";display:block;font-size:13px;color:var(--soft);margin-bottom:4px;font-style:normal}
+.vault{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;cursor:pointer;background:#2a1a0e;color:#f3e6c8;padding:14px;min-height:96px;border:0;width:100%;text-align:left;font-size:inherit;display:block}
+.vault p{filter:blur(9px);transition:filter .35s;user-select:none}
+.vault .cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-style:italic;color:var(--gold);background:#2a1a0ecc;transition:opacity .35s;padding:10px}
+.vault.show p{filter:none}.vault.show .cover{opacity:0;pointer-events:none}
+.vault b{color:var(--gold)}
+.fold summary{font:22px "IM Fell English",serif}
+.clue{border-left:5px solid var(--gold)}
+.clue.new{animation:glow 2.2s ease-out 2}
+@keyframes glow{0%{box-shadow:0 0 0 0 #e8b84acc}100%{box-shadow:0 0 0 18px #e8b84a00}}
+.newtag{display:inline-block;background:var(--wax);color:#fff;font:600 12px "EB Garamond",serif;padding:2px 8px;border-radius:8px;vertical-align:middle;margin-left:8px;letter-spacing:.05em}
+.sealed{margin-top:22px;border-radius:14px;border:2px dashed #e8b84a66;padding:18px;text-align:center;color:var(--soft)}
+.sealed .w{font-size:34px;display:block;filter:grayscale(.3)}
+/* suspects */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sus{background:#fffaf0;border:2px solid #d9c497;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.sus .top{display:flex;align-items:center;gap:8px}
+.sus .nm{font-weight:600;line-height:1.15}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lv button{min-height:40px;padding:2px;font-size:13px;background:#efe3c4;color:var(--ink);border-radius:8px}
+.lv button.on[data-l="0"]{background:#3f7d4a;color:#fff}
+.lv button.on[data-l="1"]{background:#c8902b;color:#fff}
+.lv button.on[data-l="2"]{background:var(--wax);color:#fff}
+.sus.l2{border-color:var(--wax);box-shadow:0 0 0 2px #9b1d2a55}
+.sus textarea{font:15px "EB Garamond",serif;border:1px solid #d9c497;border-radius:8px;padding:6px;min-height:40px;resize:vertical;background:#fff;color:var(--ink)}
+.prime{display:flex;align-items:center;gap:12px;background:#2a1a0e;color:#f3e6c8;border-radius:12px;padding:12px;margin-top:10px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);width:min(760px,100%);border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#fff6cfee 0%,#e8b84a99 35%,#0d102400 70%);animation:flash 1.5s forwards}
+.flash b{font:clamp(48px,14vw,96px) "IM Fell English",serif;color:#2a1a0e;text-shadow:0 0 30px #fff;animation:pop .6s}
+@keyframes flash{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.spark{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;animation:spark 1s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+/* vote */
+.vote{min-height:100svh;padding:24px max(5vw,16px) 40px;text-align:center;background:radial-gradient(circle at 50% 0,#3a0d16,#0d1024 60%)}
+.vote h2{font:clamp(34px,9vw,52px) "IM Fell English",serif;color:var(--gold)}
+.ring{position:relative;width:150px;height:150px;margin:14px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font:44px "IM Fell English",serif;color:#fff}
+.ring.hurry .t{color:#ff6b6b;animation:pulse .5s infinite}
+.vgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px;text-align:left}
+.vb{display:flex;align-items:center;gap:10px;background:#ffffff10;color:#f1ecff;border:2px solid #ffffff22;border-radius:12px;padding:8px 10px;min-height:60px;font-size:16px}
+.vb.on{border-color:var(--gold);background:#e8b84a22;box-shadow:0 0 18px #e8b84a55}
+.locked-in{color:var(--gold);font-style:italic;min-height:1.6em;margin-top:10px}
+/* reveal */
+.reveal{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;background:#05050d}
+.reveal .dots{font:italic 26px "EB Garamond",serif;color:var(--soft)}
+.reveal .dots span{animation:blink 1.2s infinite}.reveal .dots span:nth-child(2){animation-delay:.2s}.reveal .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.15}}
+.slam{font:clamp(44px,12vw,76px) "IM Fell English",serif;color:#ff4d5e;text-shadow:0 0 40px #ff4d5e88;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+.verdict{margin-top:16px;font:22px "EB Garamond",serif;animation:fadeup .6s}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+body.player .hero{display:none}
+body.player main{padding-left:0;padding-right:0;max-width:none}
+.player .foot{margin-bottom:140px}
+</style>
 <main id="app">
 <section class="card" id="start">
-<span class="seal">H</span>
-<h2>Your owl has arrived</h2>
-<p>Type the secret word on your owl card to open your character. Keep your phone to yourself, no peeking at anyone else's.</p>
-<form class="form" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Owl code" aria-label="Owl code"><button type="submit">Open</button></form>
+<h2 style="text-align:center">You've been summoned</h2>
+<p style="text-align:center">A murder. Twelve suspects. One killer, and it might be you.</p>
+<div class="env" id="env" aria-hidden="true"><div class="back"></div><div class="letter">Your secret identity</div><div class="flap"></div><div class="front"></div><div class="wax">H</div></div>
+<div class="teaser"><span>A secret role</span><span>Hidden clues</span><span>One killer</span></div>
+<form class="form" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type your secret code" aria-label="Secret code"><button type="submit">Open my envelope</button></form>
 <p class="err" id="codeErr"></p>
+<p class="meta" style="text-align:center;font-size:15px">Your code is on the card the host gave you. Keep your screen to yourself.</p>
 </section>
 </main>
 
@@ -96,53 +209,21 @@ const SPELLS={LUMOS:2,ALOHOMORA:3};const TOPIC='yuleball-0c22d2c659e99fbac862';c
 const ROUNDNAME=['','Round 1: The Toast','Round 2: Lumos','Round 3: Alohomora','The reveal'];
 
 const C=[{"code": "PEACOCK", "name": "Gilderoy Lockhart", "role": "Defence Against the Dark Arts teacher, famous author", "house": "Ravenclaw", "killer": true, "play": "Vain, charming, winks at everyone, signs autographs, fixes people's hair. Wear lilac and a big gold ring.", "line": "\"Don't worry, everyone. Nobody solves a mystery like Gilderoy Lockhart!\"", "intro": "Gilderoy Lockhart. Yes, that one. Dumbledore invited him as guest of honour to sign his books. He says that during the toast he was at the far end of the hall, posing for Rita Skeeter's camera. Some say Snape wanted his job. And he was the first to grab Snape's goblet when he fell. To save him, he says.", "story": "At 9:30 you let yourself into Snape's potion cupboard with the key you \"borrowed\" last week, and slipped a small bottle of Draught of Living Death into your hollow gold ring. At 9:45 Snape cornered you in the corridor: \"My notebook says you're a fraud, Gilderoy. Tonight, everyone hears it.\" At 9:50 you asked Rita to photograph you from the far end of the hall, your alibi. Then you slipped behind Snape \"for a better angle\". When the candles died, you opened your ring over his goblet. Trelawney's shawl brushed your arm, and Draco's nervous hand was reaching for the same goblet. A camera flashed. You tore page 17 out of the notebook and dropped it. When the lights came back you grabbed the goblet first, \"to help\". At 10:02 you ran to your office and burnt page 17.", "gossip": "Trelawney was standing right behind Snape. Draco has a mysterious little bottle in his pocket.", "truth": "You are the murderer. None of your famous adventures are real: you stole them from other wizards and wiped their memories. Snape wrote it on page 17 of his notebook.", "love": "You flirt with everyone. Stay away from Rita's questions and Hermione's clever eyes.", "r1": {"clues": ["Your cover: \"I was posing for Rita's camera at the far end of the hall.\"", "If anyone mentions the goblet: \"Of course I touched it, I was trying to save him!\"", "If anyone mentions the job: \"Losing a job is hardly a reason to kill. I have my books.\"", "Make sure people notice that Trelawney was standing right behind Snape."]}, "r2": {"found": "Now people are talking about a missing potion, a note Filch received, Rita's photo, and rings. Stay calm. Trelawney wears rings on every finger, and Pomfrey has started wearing a gold ring nobody has seen before: point that out. If anyone mentions lilac paper: \"Half the castle buys it in Hogsmeade.\" Keep people arguing about Trelawney and Draco."}, "r3": {"found": "Things are closing in. Someone may find the tiny gold lid of your ring near Snape's chair, and a scrap of the notebook page may have survived the fire. If the lid comes up: \"Trelawney wears a dozen rings, and Pomfrey wears Snape's gold one. Ask them.\" If the burnt page comes up: \"Does it name anyone? No.\" Before the vote, tell at least two people you saw Trelawney's hand over the goblet in the dark. You win if fewer than half the room votes for you."}}, {"code": "QUAFFLE", "name": "Harry Potter", "role": "The Boy Who Lived", "house": "Gryffindor", "play": "Brave, a bit moody, says \"it wasn't me\" a lot. Rub your forehead when stressed.", "line": "\"Why is it always me?\"", "intro": "Harry Potter. He came to the Ball like every other student and says he was by the punch bowl during the toast. Everyone knows he and Snape hated each other, and this very morning Snape told him he'd get him expelled at the toast tonight.", "story": "Last night Snape caught you sneaking around under your Invisibility Cloak. At 9:50 you pulled the Cloak on and crept to the teachers' table to steal his notebook before he could read out your page. You were close enough to touch him. Then everything went dark. A wave of sweet, flowery perfume rolled past you, and someone's elbow knocked your Cloak. Just before the candles went out, you saw Neville right by Snape's goblet, holding a little bottle of something green. When the lights came back, Snape fell, and you backed away so fast the tablecloth moved.", "gossip": "Neville was holding a bottle of green liquid next to Snape's goblet just before the toast.", "secret": "You weren't at the punch bowl. You were invisible, right next to Snape, when he died.", "love": "Hermione and Ron are your best friends. You and Draco hate each other.", "r1": {"clues": ["Snape said to you this morning: \"Enjoy the Ball, Potter. It's your last.\"", "You told everyone you were at the punch bowl. Ron was standing next to you, and saw you disappear."]}, "r2": {"found": "Thinking back to the dark, you remember something gold glinting right by Snape's hand, like a ring catching the light. And Ron is telling people you vanished during the toast. Turn it around: ask Draco, loudly, what's in his pocket."}, "r3": {"found": "It comes back to you: when the candles returned, three people were right behind Snape. Lockhart, Trelawney, and Draco pulling his hand back from the goblet. One of them snapped something shut with a tiny click, but you couldn't see whose hand. To tell anyone, you must confess you were there under the Cloak."}}, {"code": "GALLEON", "name": "Hermione Granger", "role": "Cleverest witch of her age", "house": "Gryffindor", "play": "Know-it-all, talks fast, says \"honestly!\" and quotes books.", "line": "\"Honestly! Doesn't anyone read?\"", "intro": "Hermione Granger. She came with Viktor Krum and says she danced with him all night, and was at the Gryffindor table for the toast. But she is the best potions student in the school. If anyone here knows exactly how to poison someone, it's her.", "story": "At 9:30 you slipped away from Viktor to steal one last Polyjuice ingredient from Snape's potion cupboard. As you reached the door, you heard someone leaving it. You hid behind the door and didn't see who. Inside, a shelf had a fresh gap in the dust, as if a bottle had just been taken. You left at 9:35. On your way back you passed Draco in a dark corridor, staring at a little bottle. He shoved it into his pocket the second he saw you.", "gossip": "Harry owns an Invisibility Cloak.", "secret": "You didn't dance all night. At 9:30 you were in Snape's potion cupboard, stealing ingredients for the Polyjuice Potion you brew in the girls' bathroom.", "love": "Harry and Ron. You can't stand Draco. You used to have a crush on Lockhart.", "r1": {"clues": ["Snape began his toast: \"Tonight, I will reveal...\" and the candles went out before he could finish. Reveal what? About whom?", "Whatever he was about to reveal is probably in his missing notebook."]}, "r2": {"found": "In the library you pull out an old book, Heroes of the Highlands, and find two things. First: one of Lockhart's most famous adventures, almost word for word, except it happened to a completely different wizard. Second: a slip of paper in Snape's handwriting: \"Proof. For the toast.\" Is Lockhart a fraud? Then he had every reason to keep Snape quiet. But Snape was collecting proof on everyone, you included."}, "r3": {"found": "You finally let yourself remember what you saw through the gap in the cupboard door at 9:30: a pale sleeve, lilac or light purple, and a hand wearing a ring. The tiny bottle vanished, up the sleeve or into the ring, you couldn't tell. To tell anyone, you must admit you were sneaking out of Snape's cupboard too. And Neville saw you."}}, {"code": "BEZOAR", "name": "Draco Malfoy", "role": "Snape's favourite", "house": "Slytherin", "play": "Smug, drawls, threatens to tell your father about everything.", "line": "\"My father will hear about this.\"", "intro": "Draco Malfoy. Snape's favourite, invited to sit at the teachers' table right next to him. He has been touching his pocket all evening, and he won't tell anyone why.", "story": "This morning your father sent you a tiny bottle of Veritaserum: \"Put it in Snape's drink tonight. Make him tell you what he knows about our family.\" At the toast you reached for Snape's goblet just as the candles went out. In the dark, your fingers brushed another hand that was already there. You pulled back so fast you nearly dropped your bottle. And you smelled sherry right beside you. Only one person in this castle smells of sherry. Your bottle is still full. Nobody will believe that.", "gossip": "Seconds before the toast, a spark from Ron Weasley's wand landed right next to Snape's goblet. You saw it.", "secret": "Your father sent you to drug Snape with truth potion, and your hand was on his goblet in the dark. Also, Snape caught you cheating in a Potions test this week.", "love": "You hate Harry and Hermione. You secretly love Rita Skeeter's gossip.", "r1": {"clues": ["Snape's goblet was the only silver one. All the others were gold.", "You sat right next to Snape."]}, "r2": {"found": "Going over dinner in your head, you remember Snape leaning towards Lockhart and whispering: \"Enjoy your last night as a teacher, Gilderoy.\" Lockhart went pale. And the hand you touched on the goblet in the dark wore a ring. People are eyeing your pocket: hit back first. Ron's wand spark landed right next to the goblet. Make sure everyone knows."}, "r3": {"found": "You think hard about the sleeve you saw pulling back from the goblet. Pale purple? Lilac? Trelawney's shawl in candlelight? You honestly can't tell. But the hand you touched wore a heavy ring, warm, as if it had been worn all night. Your bottle is still full. Showing it might clear your name, or make people ask why you brought it."}}, {"code": "NIFFLER", "name": "Rubeus Hagrid", "role": "Keeper of Keys and Grounds", "house": "Gryffindor", "play": "Big, warm, emotional, says \"I shouldn't have said that\" after giving things away.", "line": "\"I shouldn't have said that. I should NOT have said that.\"", "intro": "Hagrid. Dumbledore asked him to bring the Butterbeer from Hogsmeade, so he poured everyone's drinks tonight. Snape's too. And some of you saw him crying before the toast. He won't say why.", "story": "At 9 pm Snape pulled you aside: \"I know about the egg, Hagrid. Tonight Dumbledore hears about it.\" You cried in the corridor. On your way back you passed Madam Pomfrey and Snape having a terrible row. She was in tears and said, \"You'll regret this, Severus.\" At 9:55 you poured Snape's drink into his silver goblet. While you poured, three people moved close to him: Trelawney went behind him to read his tea leaves, Neville went to the flower vase beside his goblet, and Lockhart said he needed \"a better photo angle\". Then the candles went out.", "gossip": "Rita Skeeter wasn't invited. You saw her sneak in through the kitchens.", "secret": "You are hiding a dragon egg in your hut, and Snape was going to report you tonight.", "love": "You love Harry, Ron and Hermione. You don't like Draco.", "r1": {"clues": ["Snape asked you specially: \"Only the silver goblet for me tonight, Hagrid.\"", "People saw you crying before the toast."]}, "r2": {"found": "You check the barrel. Twenty people drank from it and nobody else is sick, so the poison went into the goblet after you poured. And while you poured, you noticed three people near Snape wearing rings: Trelawney with rings on every finger, Lockhart with one big gold ring, and Madam Pomfrey with a gold ring you've never seen her wear before. Ask her about it."}, "r3": {"found": "Sweeping under the teachers' table, you find a tiny round gold lid on the floor behind Snape's chair, like the top of a little box, or of a fancy ring. Who in this room wears big rings?"}}, {"code": "KNUT", "name": "Argus Filch", "role": "Grumpy caretaker", "house": "Slytherin", "play": "Grumpy, suspicious, complains about students, talks to your cat Mrs Norris.", "line": "\"Students out of bed! I'll have you all hanging by your thumbs!\"", "intro": "Argus Filch, the caretaker. He looks after the Great Hall and every one of those floating candles. The candles that all went out right on the toast. And Snape was trying to get him sacked.", "story": "This morning a note was slipped under your door, on fancy scented paper, with ten gold Galleons: \"Blow out the candles at the toast.\" No name. Ten Galleons is a lot for a man like you. At 9:45 you climbed up to the candle balcony. At 9:50 you saw something odd: a beetle crawling along the rim of Snape's goblet. At 10 sharp, as he raised it, you blew out every candle. Below, a camera flashed for a split second, and in that flash you saw something impossible: Harry Potter's head, glasses and messy hair, floating in mid-air right next to Snape's goblet. No body. Then darkness again.", "gossip": "A beetle was crawling on Snape's goblet at 9:50. Beetles don't like Butterbeer.", "secret": "Someone paid you 10 Galleons to blow out the candles at the toast. You don't know who.", "love": "You love Mrs Norris. You hate Harry and Ron.", "r1": {"clues": ["The candles went out at exactly the moment Snape raised his goblet. That was you.", "You were up on the balcony, nowhere near the table."]}, "r2": {"found": "You take the note out again. The paper is lilac, and it smells of sweet, flowery perfume. And thinking about the flash again: behind that floating head, a purple-ish sleeve and a ringed hand were reaching over the goblet. Rings and purple. That's Trelawney, surely. Tell her so, to her face."}, "r3": {"found": "Doing your rounds, you see smoke drifting from the teachers' corridor. In the fireplace there you find a half-burnt page from Snape's notebook: \"...17. ...not one word of it is true. Everyone admires...\" The rest is ash. Three offices share that corridor: Lockhart's, Trelawney's and Snape's own."}}, {"code": "SICKLE", "name": "Rita Skeeter", "role": "Daily Prophet reporter", "house": "Slytherin", "play": "Nosy, dramatic, always \"writing\" with an imaginary quill, twists what people say.", "line": "\"Don't mind me, darling. Just a few questions...\"", "intro": "Rita Skeeter of the Daily Prophet. Nobody invited her. Snape promised her the scoop of the year tonight, and yet last week he threatened to sue her paper.", "story": "At 9:50 you turned into a beetle and crawled onto the rim of Snape's goblet to read his notebook over his shoulder. You got one line, \"Granger: stealing from my cupboard\", before you had to scuttle off. From down there you also saw a little green bottle right next to the goblet, and Neville's shaking hand holding it. At the toast, Lockhart asked you to photograph him from the far end. You lifted your camera, the candles went out, and your flash went off by accident. You haven't dared look at the photo yet.", "gossip": "Hermione has been stealing from Snape's cupboard. You read it in his notebook.", "secret": "You're an illegal Animagus: you can turn into a beetle. Snape had proof, and that means Azkaban.", "love": "You love Lockhart on your front page. You think Hermione is a nuisance.", "r1": {"clues": ["Snape promised you a scoop about \"someone everyone admires\".", "Your camera flashed in the dark. The photo is waiting."]}, "r2": {"found": "You finally look at your photo. It's blurry: a hand reaching over Snape's silver goblet, a ring glinting on one finger, a purple-ish sleeve. And something odd: your flash was pointed at the spot where Lockhart was supposed to be posing, but he isn't in the picture. Show it around and watch who flinches.", "img": "blur"}, "r3": {"found": "You clean up the photo with a Clarifying Charm. Now the ring is clear: big, gold, and open like a tiny box. The sleeve is still a puzzle. Lilac in one light, purple in another.", "img": "clear"}}, {"code": "BOWTRUCKLE", "name": "Neville Longbottom", "role": "Plant lover", "house": "Gryffindor", "play": "Shy, clumsy, nervous, but brave when it counts. Drops things.", "line": "\"Why does this always happen to me?\"", "intro": "Neville Longbottom. He spent the evening in detention cleaning Snape's potion cupboard and came to the Ball late. Some people say they saw him near Snape's goblet with a bottle in his hand.", "story": "At 9:35 you peeked out of detention and saw Hermione sneaking out of the cupboard with something in her hand. You didn't say anything. Friends don't. Back at the Ball, the flowers next to Snape's goblet looked so sad that at 9:55 you poured your green plant tonic into the vase. The vase was right next to Snape's silver goblet; you didn't even notice the goblet then, only the flowers. In the dark, right behind Snape, you heard a tiny click, like a little box snapping open. Afterwards you saw Luna pick something up from under the table and slip it into her bag.", "gossip": "Luna picked something up from under the teachers' table after the toast and hid it in her bag.", "secret": "Last week you broke a bottle in Snape's cupboard and hid the pieces. Snape found out and was going to fail you.", "love": "You like Hermione and Luna. Draco bullies you.", "r1": {"clues": ["Only two people have a key to Snape's cupboard: Snape, and one teacher who borrowed it last week."]}, "r2": {"found": "You check the cupboard you cleaned all evening. A bottle of Draught of Living Death is missing, and it was there when your detention started. Snape's key book says the spare key was borrowed last week \"for a duelling demonstration\", but the name is smudged by a spilled potion. Everyone is looking at your green bottle. But Hermione was at that cupboard tonight too. Do you tell them?"}, "r3": {"found": "You carefully wipe the smudge in the key book. The first letter is a G. The rest is gone. G… Granger? You did see Hermione sneak out of this cupboard tonight. But there was no duelling demonstration last week. You would have known."}}, {"code": "PENSIEVE", "name": "Madam Pomfrey", "role": "School nurse", "house": "Hufflepuff", "play": "Calm, caring, bossy about health. Offers everyone chocolate.", "line": "\"Sit down and eat some chocolate. Now.\"", "intro": "Madam Pomfrey, the school nurse. She was on duty tonight and reached Snape first when he fell. Some of you saw her arguing with him earlier. And she keeps a cupboard full of potions in the hospital wing.", "story": "At 9 pm Severus pulled you aside and ended your secret engagement. \"I have work to finish tonight,\" he said, as if you were an appointment. You told him he'd regret it. You meant it. When the candles came back, he took one sip and collapsed. You ran. When you reached him, Gilderoy Lockhart was already kneeling there, holding the goblet and sniffing it \"to help\". You took it from him. With his last breath, Severus whispered: \"She... was right.\" Trelawney predicted this at breakfast. Or did he mean you?", "gossip": "Hagrid has been borrowing library books about dragons.", "secret": "You were secretly engaged to Snape, and he broke it off an hour before he died.", "love": "You're fond of Hagrid. You find Lockhart silly.", "r1": {"clues": ["You took the silver goblet away from Lockhart to examine it."]}, "r2": {"found": "You examine the goblet: Draught of Living Death. It works within one minute, so it went in during the eight seconds of darkness. It only comes from a potion cupboard. And Hagrid keeps staring at your gold ring. Nobody knows Severus gave it to you. Tell them, or let them wonder."}, "r3": {"found": "Laying out Severus's robes, you smell sweet, flowery perfume on his collar. He never wore perfume. And last week two people came to the hospital wing asking about Draught of Living Death: Hermione Granger, \"for homework\", and Professor Lockhart, \"for my next book\". You are still wearing Severus's gold ring. People will notice."}}, {"code": "DIRIGIBLE", "name": "Professor Trelawney", "role": "Divination teacher", "house": "Ravenclaw", "play": "Dreamy, mysterious, predicts doom for everyone, peers into an imaginary crystal ball. Wear purple and lots of silver rings.", "line": "\"My dear... I see death in your tea leaves.\"", "intro": "Professor Trelawney. At breakfast she predicted a goblet would fall tonight. It did. And during the toast she was standing right behind Snape, reading his tea leaves.", "story": "At 9:45, sipping sherry in the corridor, you heard Snape arguing with someone, but you only caught \"tonight, everyone hears it\". At 9:55 you went behind Snape to read the tea leaves in his saucer. They showed a beetle and a small bottle. Very bad signs. You were still standing behind him when the candles went out. In the dark, something brushed past your shawl. And now everyone is staring at you.", "gossip": "Draco has a small bottle in his pocket. You saw it in a vision. (You saw it in his pocket.)", "secret": "Many of your predictions are made up. When you heard Snape was going to expose someone tonight, you thought he meant you.", "love": "You find Lockhart charming. Hagrid is kind to you.", "r1": {"clues": ["You were standing behind Snape. Everyone will notice that.", "Your prediction makes you look guilty, or truly gifted."]}, "r2": {"found": "You replay the corridor. The other voice said: \"You can't prove anything!\" A man's voice: smooth, theatrical. In the dark, a cloud of sweet, flowery perfume swept past you, and a hand with one heavy ring brushed your shawl. Your rings are all thin and silver, but everyone is staring at your hands, and Filch is telling people he saw you over the goblet. Fight back."}, "r3": {"found": "You remember who stood beside you when the lights died: Lockhart on one side, Draco on the other. One of them smelled of sweet, flowery perfume. One of them was holding a bottle. And Snape once called your predictions \"silly but harmless\", so the person he meant to expose probably wasn't you. Probably."}}, {"code": "PUMPKIN", "name": "Ron Weasley", "role": "Harry's best friend", "house": "Gryffindor", "play": "Funny, always hungry, scared of spiders, says \"bloody hell\".", "line": "\"Bloody hell.\"", "intro": "Ron Weasley, Harry's best mate. At dinner, when Snape gave him another detention, everyone heard him say he wished Snape would drop dead. And right before the toast, his wand went off towards the teachers' table.", "story": "At 9:45, on your way to the toilets, you heard Snape in the corridor saying \"The truth comes out tonight.\" Just before the toast you tried to jinx Draco, but your wand is broken and the spark shot straight across the teachers' table, right next to Snape's goblet. Bloody hell. Then the weirdest thing: Harry was standing next to you one second and gone the next. Just vanished. After the candles came back you saw a teacher running up the stairs towards the offices, fast.", "gossip": "Before the toast you saw Filch counting a fistful of gold Galleons by the stairs. Filch never has money.", "secret": "Snape caught you copying Hermione's homework and was going to write to your mum. That's why you snapped at dinner.", "love": "Harry and Hermione (you secretly fancy her). You can't stand Draco.", "r1": {"clues": ["Your wand is broken. Spells come out wrong.", "Harry says he was at the punch bowl. He wasn't, at least not after the lights went out."]}, "r2": {"found": "You remember more of the corridor. The other voice said: \"You'll never prove it, Severus.\" Posh and very dramatic. Draco is posh. So are some teachers. And Draco is telling everyone your wand spark hit the goblet. Fight back: what has Draco been hiding in his pocket all night?"}, "r3": {"found": "The teacher you saw running up the stairs was wearing something light-coloured. Lockhart? Trelawney's shawl? A few minutes later, smoke came from the teachers' corridor."}}, {"code": "PORTKEY", "name": "Luna Lovegood", "role": "Dreamy and odd", "house": "Ravenclaw", "play": "Calm, dreamy, says strange things very seriously, talks about invisible creatures.", "line": "\"I think the Nargles did it. Or maybe not.\"", "intro": "Luna Lovegood. Nobody asked her to the Ball, so she came to dance by herself. Right after Snape fell, some people saw her crawling under the teachers' table, looking for something.", "story": "Just before the toast you saw a small beetle fly off the teachers' table and land in Rita Skeeter's hair. She didn't seem surprised. When the candles went out, you saw a tiny gold sparkle right behind Professor Snape, like something catching the moonlight. When they came back, there was a little black notebook on the floor under the table. Lost property, you thought, so you crawled under and put it in your bag.", "gossip": "While Hagrid was pouring, you saw him wipe the rim of Snape's goblet with his big sleeve and mutter something.", "secret": "Snape's missing notebook, the one with everyone's secrets, is in your bag. You haven't told anyone.", "love": "You like Neville and Hermione. You think Lockhart has \"a very loud aura\".", "r1": {"clues": ["You haven't opened the notebook yet. It feels warm."]}, "r2": {"found": "You peek at the notebook's index: \"p.3 Potter, Cloak. p.5 Weasley, broken wand. p.8 Hagrid, egg. p.9 Filch, lazy. p.11 Skeeter, beetle. p.12 Malfoy, cheating. p.14 Trelawney, harmless. p.17 ---\" The name for page 17 has been scratched out, and the page itself is torn out. Read one entry out loud and watch what happens."}, "r3": {"found": "Holding the index up to a candle, you can make out the first scratched-out letter for page 17: a G."}}];
-const HOST='LEMONDROP';
+const HOST='LEMONDROP';const VICTIM='Snape';
 const ALL=Object.fromEntries(C.map(c=>[c.code,c]));
 let st={code:'',round:1};
 try{const raw=localStorage.getItem('yule-mm');if(raw)st=Object.assign(st,JSON.parse(raw))}catch(e){}
+if(st.code&&st.seen===undefined)st.seen=true;
 const save=()=>{try{localStorage.setItem('yule-mm',JSON.stringify(st))}catch(e){}};
 const app=document.getElementById('app');
 
 function list(a){return '<ul class="c">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
-function goals(a){return a.map(x=>'<div class="goal">'+esc(x)+'</div>').join('')}
 
 const INTRO='<section class="card"><h2>What happened tonight</h2><p>It\'s the Christmas Yule Ball at Hogwarts. Candles float in the air, music plays, and Hagrid has brought a giant barrel of Butterbeer from Hogsmeade.</p><p>At 10 pm, Professor Snape stands up and raises his silver goblet for a toast. He looks around the hall and begins: <i>"Tonight, I will reveal…"</i></p><p>Before he can finish, every candle goes out. For eight seconds, the Great Hall is pitch dark. Someone screams. A camera flashes.</p><p>When the candles come back, Snape takes one sip from his goblet… and falls to the floor. Madam Pomfrey runs to him, but it\'s too late. <b>Professor Snape is dead. Poisoned.</b></p><p>Snape always carried a little black notebook full of everyone\'s secrets. Now it\'s gone. The doors are locked, and nobody leaves the Great Hall until the killer is found.</p><p class="meta">Everyone here is a suspect, including you. Your host will now introduce everyone. Then read your character below. Some of what you know helps; some could make you look guilty.</p></section>';
-function renderChar(c){
-if(st.voteEnd&&st.round<4)return voteCard(c)+'<p class="foot">Playing as '+esc(c.name)+'.</p>';
-let html=(st.round>=4?revealCard(c):(st.voteEnd?voteCard(c):''))+INTRO+'<section class="card"><span class="seal">'+esc(c.name[0])+'</span><h2>'+esc(c.name)+'</h2><p class="meta">'+esc(c.role)+'</p>';
-
-html+='<h3>How to play you</h3><p>'+esc(c.play)+'</p><p><b>Your line:</b> '+esc(c.line)+'</p>';
-html+='<h3>Your story (keep it to yourself)</h3><p>'+esc(c.story)+'</p>';
-html+='<h3>Gossip you know</h3><p>'+esc(c.gossip)+'</p>';
-if(c.killer)html+='<div class="secret"><b>The truth. Never show this screen.</b><p>'+esc(c.truth)+'</p></div>';
-else html+='<div class="secret"><b>Your secret. Protect it.</b><p>'+esc(c.secret)+'</p></div>';
-html+='</section>';
-html+='<section class="card"><h2>'+esc(ROUNDNAME[1])+'</h2><h3>What you know</h3>'+list(c.r1.clues)+'</section>';
-[['r2',2,'After LUMOS: what you found'],['r3',3,'After ALOHOMORA: what you found']].forEach(([k,n,t])=>{if(st.round>=n){const r=c[k];html+='<section class="card"><h2>'+t+'</h2><p>'+esc(r.found)+'</p>'+(r.img?PHOTO[r.img]:'')+'</section>';}});
-if(st.round<4&&!st.voteEnd)html+=spellBox();
-html+='<p class="foot">Playing as '+esc(c.name)+'. <button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
-return html;
-}
 const PHOTO={
 blur:'<svg viewBox="0 0 320 220" role="img" aria-label="A blurry photo of a hand with a glinting ring reaching over a silver goblet in the dark" style="width:100%;border-radius:10px;margin-top:8px"><defs><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="320" height="220" fill="#16121e"/><g filter="url(#bl)"><ellipse cx="160" cy="200" rx="160" ry="40" fill="#2a2233"/><path d="M135 120h50l-8 50h-34z" fill="#9aa0ad"/><rect x="152" y="170" width="16" height="22" fill="#8a909c"/><path d="M40 40 C120 50 160 70 175 100 L150 112 C130 85 90 80 20 80z" fill="#4a3560"/><ellipse cx="170" cy="105" rx="22" ry="12" fill="#c9a98c"/><circle cx="178" cy="112" r="6" fill="#d9ad45"/></g><text x="12" y="210" font-size="11" fill="#8f86a0" font-family="serif">Rita\'s photo, 10:00 pm</text></svg>',
 clear:'<svg viewBox="0 0 320 220" role="img" aria-label="A clearer photo of a light purple sleeve and a hand with an open gold ring over a silver goblet" style="width:100%;border-radius:10px;margin-top:8px"><rect width="320" height="220" fill="#1d1826"/><ellipse cx="160" cy="205" rx="170" ry="40" fill="#2c2536"/><path d="M135 120h50l-8 50h-34z" fill="#c7ccd6" stroke="#8a909c"/><rect x="152" y="170" width="16" height="22" fill="#b8bdc8"/><path d="M40 40 C120 50 160 70 175 100 L150 112 C130 85 90 80 20 80z" fill="#a68bc9"/><ellipse cx="170" cy="105" rx="22" ry="12" fill="#e8c9ad"/><circle cx="178" cy="112" r="7" fill="#e8b84a" stroke="#9c7420" stroke-width="2"/><path d="M178 105 l10 -9 l4 4 z" fill="#f3cf6a"/><circle cx="160" cy="138" r="3" fill="#6b4fa0" opacity=".8"/><text x="12" y="210" font-size="11" fill="#b9aed0" font-family="serif">After a Clarifying Charm</text></svg>'
 };
-function spellBox(){
-return '<section class="card"><h2>Waiting for the next spell</h2><p>When the host says a spell out loud, type it here to unlock what happens next.</p><form class="form" id="spellForm"><input id="spellIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Spell" aria-label="Spell"><button type="submit">Cast</button></form><p class="err" id="spellErr"></p></section>';
-}
-function revealCard(c){
-const k=C.find(x=>x.killer),v=ALL[st.vote];
-let you;
-if(c.killer)you='<p class="secret"><b>You are the killer.</b> You escape if fewer than half the room voted for you. The host will count.</p>';
-else if(!v)you='<p class="meta">You didn\'t vote in time.</p>';
-else if(v.killer)you='<p class="secret" style="background:#e5f4e1"><b>You voted for '+esc(v.name)+'. You caught the killer!</b></p>';
-else you='<p class="secret"><b>You voted for '+esc(v.name)+'. The killer fooled you.</b></p>';
-return '<section class="card" id="top"><h2>The truth is revealed</h2>'+you+REVEAL+'</section>';
-}
-function voteCard(c){
-const opts=C.filter(x=>x.code!==c.code).map(x=>'<button type="button" class="vbtn'+(st.vote===x.code?' on':'')+'" data-v="'+x.code+'">'+esc(x.name)+'</button>').join('');
-return '<section class="card" id="top"><h2>Who killed Snape?</h2><p>Tap your suspect. You can change your mind until the timer runs out. Then the truth appears.</p><div class="timer" id="vcd" style="font-size:44px;text-align:center">1:00</div><div class="vgrid">'+opts+'</div></section>';
-}
 const REVEAL='<p>It was <b>Gilderoy Lockhart</b>.</p><p>None of his famous adventures are real: he stole them from other wizards and wiped their memories. Snape found out, wrote it on page 17 of his black notebook, and was going to expose "a fraud everyone admires" at the toast.</p>'+
 '<ul class="c"><li>Last week Lockhart borrowed Snape\'s cupboard key "for a duelling demonstration" that never happened. The G in the key book was Gilderoy, not Granger. Tonight at 9:30 he took the Draught of Living Death; Hermione glimpsed his pale sleeve. He had also asked Pomfrey which potions it was.</li><li>He hid the potion inside his big gold ring, which opens like a tiny box. That was the gold sparkle Luna saw and the click Neville heard. Hagrid found the ring\'s lid.</li><li>He paid Filch with a note on lilac paper that smelled of his perfume, to blow out the candles at the toast.</li><li>In the dark he emptied the ring into the only silver goblet. Rita\'s flash caught the open gold ring and his lilac sleeve. Harry, Hagrid, Trelawney and Pomfrey all smelled his perfume.</li><li>Then he burnt page 17 in the teachers\' corridor fireplace. The G scratched out in the index was Gilderoy, not Granger. The line Rita read about Granger stealing was just a scribble in the margin.</li></ul><p>And the red herrings: Harry was only under his Cloak to steal the notebook. Draco\'s bottle was truth potion, still full. Neville\'s green bottle was plant food. The beetle was Rita, spying. Pomfrey\'s gold ring was Snape\'s engagement ring, and it doesn\'t open. Trelawney\'s rings are thin and silver, her shawl dark purple, and Snape\'s last words, "She was right", were about her prediction, not the killer.</p>';
 '<ul class="c"><li>Last week Lockhart borrowed Snape\'s potion store key "for a duelling demonstration" that never happened, and took a bottle of Draught of Living Death. Hermione saw him leave with it.</li><li>He hid it inside his big gold ring, which opens like a tiny box. That was the gold sparkle in the dark.</li><li>He paid Filch with a note on lilac paper that smelled of his perfume, to blow out the candles at the toast.</li><li>In the dark he emptied the ring into the only silver goblet. Rita\'s flash caught his ring and lilac sleeve, Trelawney and Harry smelled his perfume, and Hagrid found the ring\'s tiny lid.</li><li>Then he burnt Snape\'s notebook page in his office fireplace, where Filch found what was left.</li></ul><p>And the red herrings: Harry was only under his Cloak to steal the notebook. Draco\'s bottle was truth potion, still full. Neville\'s green bottle was plant food. The beetle was Rita, spying. Trelawney was just reading tea leaves, and Snape\'s last words, "She was right", were about her prediction, not about the killer.</p>';
@@ -177,8 +258,8 @@ function voteTick(){if(vt){clearInterval(vt);vt=null;}
 const ch=st.code!==HOST&&st.voteEnd&&st.round<4, ho=st.code===HOST&&st.hostVoteEnd;
 if(!ch&&!ho)return;
 const step=()=>{const end=ch?st.voteEnd:st.hostVoteEnd,left=end-Date.now(),el=document.getElementById(ch?'vcd':'hvcd');
-if(el)el.textContent=left>0?fmt(left):(ch?'0:00':'Time\'s up!');
-if(left<=0){clearInterval(vt);vt=null;if(ch){st.round=4;save();render();window.scrollTo(0,0);}else{const m=document.getElementById('hvmsg');if(m)m.textContent=verdict();}}};
+if(el)el.textContent=left>0?fmt(left):(ch?'0:00':'Time\'s up!');if(ch){const arc=document.getElementById('arc'),rg=document.getElementById('ring');if(arc){const L=2*Math.PI*64;arc.setAttribute('stroke-dashoffset',String(L*(1-Math.max(0,left)/VOTE_MS)));}if(rg&&left<=10000&&left>0){if(!rg.classList.contains('hurry'))rg.classList.add('hurry');const sec=Math.ceil(left/1000);if(sec!==voteTick.ls){voteTick.ls=sec;buzz(30);}}}
+if(left<=0){clearInterval(vt);vt=null;if(ch){st.round=4;st.revealSeen=false;save();render();window.scrollTo(0,0);}else{const m=document.getElementById('hvmsg');if(m)m.textContent=verdict();}}};
 step();vt=setInterval(step,500);}
 let liveOK=null;
 function liveTxt(){return liveOK===true?'● Connected to the phones':liveOK===false?'○ Not connected to the phones right now':'Connecting to the phones…';}
@@ -192,7 +273,7 @@ return 'Every phone is showing the truth now. '+hit+' of '+vs.length+' voted for
 function onRelay(o,time){
 if(!o||typeof o!=='object')return;
 if(o.t==='vote'&&typeof o.id==='string'){const ms=Math.min(Number(o.ms)||VOTE_MS,180000),end=time?Math.min(Number(o.end)||0,Date.now()+ms):Date.now()+ms;
-if(st.code&&st.code!==HOST&&ALL[st.code]&&st.voteId!==o.id&&end>Date.now()){st.voteId=o.id;st.voteEnd=end;st.vote=null;if(st.round<3||st.round>=4)st.round=3;save();render();window.scrollTo(0,0);}}
+if(st.code&&st.code!==HOST&&ALL[st.code]&&st.voteId!==o.id&&end>Date.now()){st.voteId=o.id;st.voteEnd=end;st.vote=null;st.revealSeen=false;buzz([60,40,60]);if(st.round<3||st.round>=4)st.round=3;save();render();window.scrollTo(0,0);}}
 if(o.t==='ballot'&&st.code===HOST&&o.vid===st.hostVoteId&&ALL[o.voter]&&ALL[o.vote]){st.ballots=st.ballots||{};st.ballots[o.voter]=o.vote;save();const el=document.getElementById('hvtally');if(el)el.innerHTML=tallyHTML();}
 }
 function setLive(){liveOK=clients.some(c=>c.connected);const l=document.getElementById('live');if(l)l.textContent=liveTxt();}
@@ -202,30 +283,115 @@ c.on('connect',()=>{c.subscribe([TOPIC+'/vote',TOPIC+'/ballot'],{qos:1});setLive
 c.on('close',setLive);c.on('offline',setLive);c.on('error',()=>{});
 c.on('message',(tp,m,pk)=>{try{onRelay(JSON.parse(m.toString()),pk&&pk.retain);}catch(x){}});}catch(x){}});
 setLive();}
+const START=app.innerHTML;
+const HUES=[352,28,45,140,175,205,230,265,290,320,10,95];
+function hue(c){return HUES[C.indexOf(c)%HUES.length]}
+function mono(c,size){const h=hue(c);const ini=c.name.replace(/^(Professor|Madam|Mr|Mrs) /,'').split(' ').map(w=>w[0]).slice(0,2).join('');return '<span class="mono" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.42)+'px;background:radial-gradient(circle at 35% 30%,hsl('+h+' 55% 45%),hsl('+h+' 60% 22%))" aria-hidden="true">'+esc(ini)+'</span>';}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function sparks(n){for(let i=0;i<(n||24);i++){const s=document.createElement('i');s.className='spark';s.style.left='50%';s.style.top='45%';const a=Math.random()*6.28,d=80+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.background=['#e8b84a','#fff3c4','#ffd36b'][i%3];document.body.appendChild(s);setTimeout(()=>s.remove(),1100);}}
+function flash(word){const f=document.createElement('div');f.className='flash';f.innerHTML='<b>'+esc(word)+'</b>';document.body.appendChild(f);sparks(30);setTimeout(()=>f.remove(),1600);}
+function confetti(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=['#e8b84a','#9b1d2a','#f3e6c8','#6b8cff'][i%4];p.style.animationDuration=(2+Math.random()*2.5)+'s';p.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),5200);}}
+
+function topbar(c){const r=Math.min(st.round,4);return '<div class="topbar"><div class="who">'+mono(c,36)+'<b>'+esc(c.name)+'</b></div><div><div class="steps" aria-label="Round '+Math.min(r,3)+' of 3">'+[1,2,3].map(n=>'<i class="'+(n<=r?'on':'')+'"></i>').join('')+'</div><div class="rlabel">'+esc(st.round>=4?'The reveal':ROUNDNAME[st.round])+'</div></div></div>';}
+function newCount(){return Math.max(0,Math.min(st.round,3)-(st.readR||1));}
+function tabs(){const n=newCount();const t=(id,ic,label,b)=>'<button type="button" data-tab="'+id+'" class="'+(st.tab===id?'on':'')+'" aria-current="'+(st.tab===id?'page':'false')+'"><span class="ic" aria-hidden="true">'+ic+'</span>'+label+(b?'<span class="badge">'+b+' new</span>':'')+'</button>';
+return '<nav class="tabs" aria-label="Sections">'+t('story','📜','My story')+t('clues','🔎','Clues',n)+t('sus','🕵️','Suspects')+'</nav>';}
+
+function welcome(c){return '<div class="full"><div class="youare">Tonight, you are…</div><div class="crest" style="--glow:hsl('+hue(c)+' 80% 60% / .6);background:radial-gradient(circle at 35% 30%,hsl('+hue(c)+' 55% 45%),hsl('+hue(c)+' 60% 20%))">'+esc(c.name.replace(/^(Professor|Madam|Mr|Mrs) /,'').split(' ').map(w=>w[0]).slice(0,2).join(''))+'</div><div class="bigname">'+esc(c.name)+'</div><div class="role">'+esc(c.role)+'</div><button type="button" class="go" id="goIn">Open my secret file</button>'+(c.killer?'':'')+'</div>';}
+
+function storyTab(c){
+let h='';
+h+='<details class="card fold"'+(st.readIntro?'':' open')+' id="introFold"><summary>What happened tonight</summary>'+INTRO.replace(/^<section class="card"><h2>What happened tonight<\/h2>/,'').replace(/<\/section>$/,'')+'</details>';
+h+='<section class="card panel">'+'<h2>'+esc(c.name)+'</h2><p class="meta">'+esc(c.role)+'</p>';
+h+='<h3>How to play you</h3><p>'+esc(c.play)+'</p>'+(c.line?'<div class="quote">Say it: '+esc(c.line)+'</div>':'');
+h+='<h3>Your story</h3><p>'+esc(c.story)+'</p>';
+h+='<div class="whisper">'+esc(c.gossip)+'</div>';
+h+='<button type="button" class="vault" id="vault" aria-expanded="false"><b>'+(c.killer?'The truth. Never let anyone see this.':'Your secret. Protect it.')+'</b><p>'+esc(c.killer?c.truth:c.secret)+'</p><span class="cover">🔒 Tap to reveal your secret<br><small>Make sure nobody is looking</small></span></button>';
+h+='</section>';
+h+='<p class="foot">'+(st.round<4?'When the host says a spell, tap <b>Cast a spell</b>.':'')+'<br><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
+return h;}
+function cluesTab(c){
+let h='';const fresh=st.freshR||0;
+const rounds=[[1,ROUNDNAME[1]+': what you know',c.r1.clues.map(esc).join('<br>'),null],[2,'After LUMOS: what you found',esc(c.r2.found),c.r2.img],[3,'After ALOHOMORA: what you found',esc(c.r3.found),c.r3.img]];
+rounds.slice().reverse().forEach(([n,t,body,img])=>{
+ if(st.round>=n)h+='<section class="card clue'+(fresh===n?' new':'')+'" id="r'+n+'"><h2>'+esc(t)+(n>1&&n>(st.readR||1)-0&&fresh===n?'<span class="newtag">NEW</span>':'')+'</h2><p>'+body+'</p>'+(img&&typeof PHOTO!=='undefined'?PHOTO[img]:'')+'</section>';
+ else h+='<div class="sealed"><span class="w" aria-hidden="true">✉️</span><b>Round '+n+' is sealed.</b><br>It opens when the host says the next spell.</div>';
+});
+return h;}
+function susTab(c){
+const others=C.filter(x=>x.code!==c.code);const sus=st.sus||{},notes=st.notes||{};
+const prime=others.filter(x=>sus[x.code]===2);
+let h='<section class="card panel"><h2>Your suspect board</h2><p class="meta">Only you can see this. Mark everyone as you go, and jot down what they tell you.</p>';
+h+=prime.length?'<div class="prime">'+prime.slice(0,3).map(x=>mono(x,34)).join('')+'<div><b>Prime suspect'+(prime.length>1?'s':'')+':</b> '+prime.map(x=>esc(x.name)).join(', ')+'</div></div>':'<p class="quote">Who\'s lying? Tap “Guilty” on anyone who looks suspicious.</p>';
+h+='<div class="sgrid">'+others.map(x=>{const l=sus[x.code];return '<div class="sus'+(l===2?' l2':'')+'"><div class="top">'+mono(x,34)+'<span class="nm">'+esc(x.name)+'</span></div><div class="lv" role="group" aria-label="How suspicious is '+esc(x.name)+'">'+['Innocent','Hmm…','Guilty'].map((w,i)=>'<button type="button" data-sus="'+x.code+'" data-l="'+i+'" class="'+(l===i?'on':'')+'" aria-pressed="'+(l===i)+'">'+w+'</button>').join('')+'</div><textarea data-note="'+x.code+'" placeholder="Notes…" aria-label="Notes about '+esc(x.name)+'">'+esc(notes[x.code]||'')+'</textarea></div>';}).join('')+'</div></section>';
+return h;}
+
+function renderChar(c){
+document.body.classList.add('player');
+if(!st.seen)return welcome(c);
+if(st.voteEnd&&st.round<4)return voteCard(c);
+if(st.round>=4&&!st.revealSeen)return revealSeq(c);
+st.tab=st.tab||'story';
+if(st.tab==='clues'&&(st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}
+let h=topbar(c)+'<div style="padding:0 max(5vw,16px);max-width:760px;margin:0 auto">';
+if(st.round>=4)h+=revealCard(c);
+h+=st.tab==='clues'?cluesTab(c):st.tab==='sus'?susTab(c):storyTab(c);
+h+='</div>'+tabs()+(st.round<4?'<button type="button" class="fab" id="castBtn">Cast a spell</button>':'');
+return h;}
+function spellSheet(){const d=document.createElement('div');d.className='sheet';d.innerHTML='<div class="in" role="dialog" aria-modal="true" aria-labelledby="sh"><h2 id="sh" style="color:var(--wax)">Cast a spell</h2><p>Type the spell the host just said.</p><form class="form" id="spellForm"><input id="spellIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Spell" aria-label="Spell"><button type="submit">Cast</button></form><p class="err" id="spellErr"></p><button type="button" class="ghost" id="shClose">Close</button></div>';
+document.body.appendChild(d);const close=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)close();});d.querySelector('#shClose').addEventListener('click',close);
+const inp=d.querySelector('#spellIn');setTimeout(()=>inp.focus(),50);
+d.querySelector('#spellForm').addEventListener('submit',e=>{e.preventDefault();const v=S(inp.value),r=SPELLS[v],err=d.querySelector('#spellErr');
+ if(v===VOTESPELL){if(st.round<3){err.textContent='Not yet. The vote comes after the last round.';d.querySelector('.in').classList.add('shake');setTimeout(()=>d.querySelector('.in').classList.remove('shake'),400);return;}close();st.voteEnd=Date.now()+VOTE_MS;save();buzz([40,60,40]);render();window.scrollTo(0,0);return;}
+ if(r&&r>st.round){close();st.round=r;st.freshR=r;st.tab='clues';save();buzz([30,50,90]);flash(inp.value.trim().toUpperCase()+'!');setTimeout(()=>{render();window.scrollTo(0,0);},450);}
+ else{err.textContent=r?'You\'ve already cast that one. Wait for the next spell.':'Nothing happens… wait for the host to say the spell.';const i=d.querySelector('.in');i.classList.add('shake');buzz(80);setTimeout(()=>i.classList.remove('shake'),400);}
+});}
+function revealCard(c){
+const v=ALL[st.vote];let you;
+if(c.killer)you='<p class="secret"><b>You are the killer.</b> You escape if fewer than half the room voted for you. The host will count.</p>';
+else if(!v)you='<p class="meta">You didn\'t vote in time.</p>';
+else if(v.killer)you='<p class="secret" style="background:#1f4d2a"><b>You voted for '+esc(v.name)+'. You caught the killer!</b></p>';
+else you='<p class="secret"><b>You voted for '+esc(v.name)+'. The killer fooled you.</b></p>';
+return '<section class="card" id="top"><h2>The truth is revealed</h2>'+you+REVEAL+'</section>';}
+function revealSeq(c){const k=C.find(x=>x.killer);return '<div class="reveal" id="rv"><div class="dots" id="rvd">The killer is<span>.</span><span>.</span><span>.</span></div><div id="rvn"></div><div id="rvv"></div><button type="button" class="ghost" id="rvSkip" style="margin-top:30px;color:var(--soft);border-color:#ffffff33">Skip</button></div>';}
+function runReveal(c){const k=C.find(x=>x.killer),v=ALL[st.vote];let done=false;
+const fin=()=>{if(done)return;done=true;st.revealSeen=true;st.tab='story';save();render();window.scrollTo(0,0);};
+const a=setTimeout(()=>{const n=document.getElementById('rvn');if(!n)return;document.getElementById('rvd').style.display='none';n.innerHTML=mono(k,110)+'<div class="slam">'+esc(k.name)+'</div>';buzz([200,80,200]);},2800);
+const b=setTimeout(()=>{const e=document.getElementById('rvv');if(!e)return;let t;if(c.killer)t='You fooled them all… or did you? The host is counting the votes.';else if(v&&v.killer){t='You caught the killer! 🎉';confetti();}else if(v)t='You voted for '+esc(v.name)+'. The killer fooled you!';else t='You didn\'t vote in time.';e.innerHTML='<div class="verdict">'+t+'</div><button type="button" id="rvGo" style="margin-top:22px">See how it happened</button>';document.getElementById('rvGo').addEventListener('click',fin);},4300);
+document.getElementById('rvSkip').addEventListener('click',()=>{clearTimeout(a);clearTimeout(b);fin();});}
+function voteCard(c){
+const opts=C.filter(x=>x.code!==c.code).map(x=>'<button type="button" class="vb'+(st.vote===x.code?' on':'')+'" data-v="'+x.code+'" aria-pressed="'+(st.vote===x.code)+'">'+mono(x,38)+'<span>'+esc(x.name)+'</span></button>').join('');
+const R=64,L=2*Math.PI*R;
+return '<div class="vote" id="top"><h2>Who killed '+esc(VICTIM)+'?</h2><p style="color:var(--soft)">Point your wand. You can change your mind until the timer runs out.</p><div class="ring" id="ring"><svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="arc" cx="75" cy="75" r="'+R+'" fill="none" stroke="#e8b84a" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+L+'" stroke-dashoffset="0"/></svg><div class="t" id="vcd">1:00</div></div><div class="locked-in" id="lk">'+(st.vote?'Locked in: '+esc(ALL[st.vote].name):'Tap a suspect')+'</div><div class="vgrid2">'+opts+'</div><p class="foot">Playing as '+esc(c.name)+'</p></div>';}
+
 function render(){
-if(st.code===HOST)app.innerHTML=renderHost();
+if(st.code===HOST){document.body.classList.remove('player');app.innerHTML=renderHost();}
 else if(ALL[st.code])app.innerHTML=renderChar(ALL[st.code]);
-else{st.code='';app.innerHTML=START;bindStart();return;}
+else{st.code='';document.body.classList.remove('player');app.innerHTML=START;bindStart();return;}
 bindCommon();
 const tl=document.getElementById('hvtally');if(tl)tl.innerHTML=tallyHTML();
+if(document.getElementById('rv'))runReveal(ALL[st.code]);
+if(st.tab==='clues'&&ALL[st.code]&&st.seen){if((st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}}
 }
-const START=app.innerHTML;
 function bindStart(){
 const f=document.getElementById('codeForm');
 f.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('codeIn').value);
-if(ALL[v]||v===HOST){st.code=v;save();render();window.scrollTo(0,0);}
-else document.getElementById('codeErr').textContent='That owl code isn\'t right. Check your card and try again.';});
+if(v===HOST){st.code=v;save();render();window.scrollTo(0,0);return;}
+if(ALL[v]){if(st.code!==v){st.seen=false;}st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>{render();window.scrollTo(0,0);},1100);}
+else{document.getElementById('codeErr').textContent='That code isn\'t right. Check your card and try again.';const fm=document.getElementById('start');fm.classList.add('shake');buzz(80);setTimeout(()=>fm.classList.remove('shake'),400);}});
 }
 function bindCommon(){
-const sw=document.getElementById('swap');if(sw)sw.addEventListener('click',()=>{st.code='';save();render();});
-const sf=document.getElementById('spellForm');
-if(sf)sf.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('spellIn').value);const r=SPELLS[v];
-if(v===VOTESPELL){if(st.round<3){document.getElementById('spellErr').textContent='Not yet. The vote comes after the last round.';return;}st.voteEnd=Date.now()+VOTE_MS;save();render();window.scrollTo(0,0);return;}
-if(r&&r>st.round){st.round=r;save();render();const cards=document.querySelectorAll('.card');cards[Math.min(cards.length-1,r)]?.scrollIntoView({behavior:'smooth',block:'start'});}
-else if(r)document.getElementById('spellErr').textContent='You\'ve already cast that one. Wait for the next spell.';
-else document.getElementById('spellErr').textContent='Nothing happens. Wait for the host to say the spell.';});
+const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn);};
+on('swap',()=>{st.code='';st.seen=false;save();render();window.scrollTo(0,0);});
+on('goIn',()=>{st.seen=true;st.tab='story';save();render();window.scrollTo(0,0);});
+on('castBtn',spellSheet);
+on('vault',e=>{const v=e.currentTarget;v.classList.toggle('show');v.setAttribute('aria-expanded',v.classList.contains('show'));if(v.classList.contains('show'))buzz(15);});
+const fo=document.getElementById('introFold');if(fo)fo.addEventListener('toggle',()=>{if(!fo.open&&!st.readIntro){st.readIntro=true;save();}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const was=st.tab;st.tab=b.dataset.tab;if(was==='clues'&&st.tab!=='clues')st.freshR=0;if(st.tab==='story')st.readIntro=true;save();render();window.scrollTo(0,0);}));
+document.querySelectorAll('[data-sus]').forEach(b=>b.addEventListener('click',()=>{st.sus=st.sus||{};const k=b.dataset.sus,l=Number(b.dataset.l);st.sus[k]=st.sus[k]===l?undefined:l;save();buzz(10);const y=window.scrollY;render();window.scrollTo(0,y);}));
+document.querySelectorAll('[data-note]').forEach(t=>t.addEventListener('input',()=>{st.notes=st.notes||{};st.notes[t.dataset.note]=t.value;save();}));
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{st.t=st.t||{};const id=b.dataset.t;st.t[id]=Math.max(0,(st.t[id]||0)+Number(b.dataset.s));document.getElementById(id).textContent=st.t[id];save();}));
-document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{st.vote=b.dataset.v;save();send({t:'ballot',vid:st.voteId||'local',voter:st.code,vote:st.vote});document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===st.vote));}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{st.vote=b.dataset.v;save();buzz(25);send({t:'ballot',vid:st.voteId||'local',voter:st.code,vote:st.vote});document.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x.dataset.v===st.vote);x.setAttribute('aria-pressed',x.dataset.v===st.vote);});const lk=document.getElementById('lk');if(lk)lk.textContent='Locked in: '+ALL[st.vote].name;}));
 voteTick();
 const hv=document.getElementById('hVote');if(hv)hv.addEventListener('click',()=>{const id=Math.random().toString(36).slice(2,10);st.hostVoteId=id;st.hostVoteEnd=Date.now()+VOTE_MS;st.ballots={};save();render();send({t:'vote',id,ms:VOTE_MS,end:st.hostVoteEnd}).then(ok=>{const m=document.getElementById('hvmsg');if(m&&!ok)m.textContent='Could not reach the phones. Ask everyone to type HOMENUM REVELIO instead.';});});
 const rt=document.getElementById('resetT');if(rt)rt.addEventListener('click',()=>{st.t={};save();render();});
