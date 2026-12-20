@@ -337,6 +337,13 @@ body.player main{padding-left:0;padding-right:0;max-width:none}
 .envl .vault .cover{color:#7a1420!important}
 .envl .vault .hide{color:#8a6a3a}
 .envl .sealtxt{font-family:"Cinzel",serif!important;font-weight:600}
+
+.ldot{width:10px;height:10px;border-radius:50%;background:#777;flex:none;box-shadow:0 0 0 2px #0006}
+.ldot.on{background:#4cd964;box-shadow:0 0 8px #4cd964}
+.phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.phones span{font-size:14px;padding:4px 10px;border-radius:999px;background:#ddd0b0;color:#6b5a3a}
+.phones span.on{background:#2f7a3d;color:#fff}
+.phones span.voted{background:#c8902b;color:#2a1a0e}
 </style>
 <main id="app">
 <section class="card" id="start">
@@ -383,6 +390,7 @@ let html='<section class="card"><span class="seal">★</span><h2>Host panel</h2>
 html+='<h3>Before guests arrive</h3>'+list(['Hand each guest an owl card with their code (list below). Give Lockhart\'s card (the killer) to someone confident and fun.','All 12 characters are needed: every one holds part of the solution.','Costume props: Lockhart wears lilac and a big gold ring. Trelawney wears purple and lots of thin silver rings. Pomfrey wears a gold ring (Snape\'s engagement ring).','Tell everyone: open the link, type your owl code, keep your screen private.','Keep the vote counter below handy for the end.']);
 html+='<h3>Owl codes</h3><div class="codes">'+C.map(c=>'<span>'+esc(c.name)+(c.killer?' (killer)':'')+'</span><b>'+esc(c.code)+'</b>').join('')+'</div>';
 html+='<h3>Round timer</h3><div class="row"><span class="timer" id="tm">20:00</span><button type="button" id="t20">20 min</button><button type="button" id="t25" class="ghost">15 min</button><button type="button" id="tStop" class="ghost">Stop</button></div></section>';
+html+='<section class="card"><h2>Final vote</h2><p>When Round 3 is over and everyone has made their case, press the button and say: <i>"Homenum Revelio!"</i> Every phone switches to the voting screen with a one-minute timer. (If a phone doesn\'t switch, that guest types HOMENUM REVELIO.) When the minute is up, every phone reveals the murderer.</p><button type="button" id="hVote">'+(st.hostVoteEnd?'Restart the 1-minute vote':'Start the 1-minute vote')+'</button><div class="timer" id="hvcd" style="font-size:56px;text-align:center;margin-top:10px">'+(st.hostVoteEnd?'':'1:00')+'</div><p id="hvmsg" class="meta"></p><div id="phones"></div><div id="hvtally"></div><p class="meta" id="live">'+liveTxt()+'</p></section>';
 html+='<section class="card"><h2>The real timeline</h2>'+list(['9:00 pm: Snape ends his secret engagement with Madam Pomfrey, and tells Hagrid he knows about the dragon egg.','9:30 pm: Lockhart takes Draught of Living Death from Snape\'s cupboard. Hermione, sneaking in, sees him.','9:35 pm: Hermione leaves the cupboard. Neville sees her.','9:45 pm: Snape tells Lockhart in the corridor his notebook proves he\'s a fraud. Trelawney and Ron overhear.','9:50 pm: Rita, as a beetle, sits on Snape\'s goblet. Lockhart asks Rita to photograph him from the far end.','9:55 pm: Hagrid pours Snape\'s drink. Lockhart moves behind Snape. Trelawney stands there too, reading tea leaves. Neville pours plant tonic in the vase.','10:00 pm: the toast. Filch (paid by a lilac note) blows out the candles. Lockhart empties his gold ring into the goblet. Draco reaches with his truth potion and pulls back. Harry is invisible beside the table. Rita\'s flash goes off. Lockhart tears page 17 from the notebook.','10:01 pm: candles back, Snape sips and falls.','10:02 pm: Luna picks up the notebook. Lockhart runs to his office and burns page 17. Ron sees him go.'])+'</section>';
 html+='<section class="card"><h2>All characters</h2>'+C.map(c=>'<details><summary>'+esc(c.name)+(c.killer?' (killer)':'')+'</summary><p><b>Introduction:</b> '+esc(c.intro)+'</p><p><b>Their story:</b> '+esc(c.story)+'</p><p><b>Secret:</b> '+esc(c.killer?c.truth:c.secret)+'</p></details>').join('')+'</section>';
 html+='<section class="card"><h2>Your script</h2><p class="meta">You narrate as Professor Dumbledore (or McGonagall).</p>';
@@ -391,7 +399,6 @@ html+='<details><summary>Round 2: say the spell LUMOS</summary><p><i>"Lumos! Mad
 html+='<details><summary>Round 3: say the spell ALOHOMORA</summary><p><i>"Alohomora! Locked doors are opening. Something was found in a fireplace, and something tiny was found on the floor by Snape\'s chair. Type ALOHOMORA."</i></p><p>Run 15 to 20 minutes. The killer will try to frame Trelawney.</p></details>';
 html+='<details><summary>Accusations (10 min)</summary><p><i>"Time to accuse. Everyone gets 30 seconds to make their case."</i></p></details>';
 html+='<details><summary>The vote and reveal: say HOMENUM REVELIO</summary><p>Press <b>Start the 1-minute vote</b> below, then say: <i>"Homenum Revelio! One minute. Choose your killer."</i> Everyone types HOMENUM REVELIO and taps a suspect. When the minute is up, every phone shows the truth at once. Film the room reacting.</p><p>Then ask: hands up if you voted for Gilderoy Lockhart. Everyone who did wins. If fewer than half did, Lockhart escapes and wins.</p>'+REVEAL+'</details></section>';
-html+='<section class="card"><h2>Final vote</h2><p>When Round 3 is over and everyone has made their case, press the button and say: <i>"Homenum Revelio!"</i> Every phone switches to the voting screen with a one-minute timer. (If a phone doesn\'t switch, that guest types HOMENUM REVELIO.) When the minute is up, every phone reveals the murderer.</p><button type="button" id="hVote">'+(st.hostVoteEnd?'Restart the 1-minute vote':'Start the 1-minute vote')+'</button><div class="timer" id="hvcd" style="font-size:56px;text-align:center;margin-top:10px">'+(st.hostVoteEnd?'':'1:00')+'</div><p id="hvmsg" class="meta"></p><div id="hvtally"></div><p class="meta" id="live">'+liveTxt()+'</p></section>';
 html+='<section class="card"><h2>Votes</h2>'+C.map(c=>tally('v_'+c.code,c.name,1)).join('')+'<button type="button" class="ghost" id="resetT" style="margin-top:12px">Reset counters</button></section>';
 html+='<p class="foot"><button class="ghost" id="swap" type="button">Leave host panel</button></p>';
 return html;
@@ -424,12 +431,19 @@ function onRelay(o,time){
 if(!o||typeof o!=='object')return;
 if(o.t==='vote'&&typeof o.id==='string'){const ms=Math.min(Number(o.ms)||VOTE_MS,180000),end=time?Math.min(Number(o.end)||0,Date.now()+ms):Date.now()+ms;
 if(st.code&&st.code!==HOST&&ALL[st.code]&&st.voteId!==o.id&&end>Date.now()){st.voteId=o.id;st.voteEnd=end;st.vote=null;st.revealSeen=false;buzz([60,40,60]);if(st.round<3||st.round>=4)st.round=3;save();render();window.scrollTo(0,0);}}
-if(o.t==='ballot'&&st.code===HOST&&o.vid===st.hostVoteId&&ALL[o.voter]&&ALL[o.vote]){st.ballots=st.ballots||{};st.ballots[o.voter]=o.vote;save();const el=document.getElementById('hvtally');if(el)el.innerHTML=tallyHTML();}
+if(o.t==='here'&&st.code===HOST&&ALL[o.code]){seenAt[o.code]={t:Date.now(),voted:!!o.voted};const e=document.getElementById('phones');if(e)e.innerHTML=phonesHTML();}
+if(o.t==='ballot'&&st.code===HOST&&o.vid===st.hostVoteId&&ALL[o.voter]&&ALL[o.vote]){st.ballots=st.ballots||{};st.ballots[o.voter]=o.vote;seenAt[o.voter]={t:Date.now(),voted:true};save();const el=document.getElementById('hvtally');if(el)el.innerHTML=tallyHTML();}
 }
-function setLive(){liveOK=clients.some(c=>c.connected);const l=document.getElementById('live');if(l)l.textContent=liveTxt();}
+function setLive(){liveOK=clients.some(c=>c.connected);const l=document.getElementById('live');if(l)l.textContent=liveTxt();const d=document.getElementById('ldot');if(d){d.classList.toggle('on',!!liveOK);d.title=liveOK?'Connected to the host':'Not connected';}}
+const seenAt={};
+function hello(){if(st.code&&st.code!==HOST&&ALL[st.code])send({t:'here',code:st.code,round:st.round,voted:!!(st.voteEnd&&st.vote)});}
+setInterval(hello,10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){clients.forEach(c=>{if(!c.connected)try{c.reconnect()}catch(e){}});setTimeout(hello,1500);}});
+function phonesHTML(){const now=Date.now();const on=C.filter(c=>seenAt[c.code]&&now-seenAt[c.code].t<30000);return '<p><b>'+on.length+' of '+C.length+' phones connected</b></p><div class="phones">'+C.map(c=>{const s=seenAt[c.code],ok=s&&now-s.t<30000;return '<span class="'+(ok?(s.voted&&st.hostVoteEnd?'voted':'on'):'')+'">'+esc(c.name.split(' ')[0]==='Professor'||c.name.split(' ')[0]==='Madam'?c.name.split(' ')[1]:c.name.split(' ')[0])+'</span>';}).join('')+'</div>';}
+setInterval(()=>{const e=document.getElementById('phones');if(e)e.innerHTML=phonesHTML();},3000);
 function connect(){if(!window.mqtt){liveOK=false;setLive();return;}
 BROKERS.forEach(u=>{try{const c=mqtt.connect(u,{reconnectPeriod:3000,connectTimeout:8000,clean:true});clients.push(c);
-c.on('connect',()=>{c.subscribe([TOPIC+'/vote',TOPIC+'/ballot'],{qos:1});setLive();});
+c.on('connect',()=>{c.subscribe([TOPIC+'/vote',TOPIC+'/ballot',TOPIC+'/here'],{qos:1});setLive();hello();});
 c.on('close',setLive);c.on('offline',setLive);c.on('error',()=>{});
 c.on('message',(tp,m,pk)=>{try{onRelay(JSON.parse(m.toString()),pk&&pk.retain);}catch(x){}});}catch(x){}});
 setLive();}
@@ -442,7 +456,7 @@ function sparks(n){for(let i=0;i<(n||24);i++){const s=document.createElement('i'
 function flash(word){const f=document.createElement('div');f.className='flash';f.innerHTML='<b>'+esc(word)+'</b>';document.body.appendChild(f);sparks(30);setTimeout(()=>f.remove(),1600);}
 function confetti(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=['#e8b84a','#9b1d2a','#f3e6c8','#6b8cff'][i%4];p.style.animationDuration=(2+Math.random()*2.5)+'s';p.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),5200);}}
 
-function topbar(c){const r=Math.min(st.round,4);return '<div class="topbar"><div class="who">'+mono(c,36)+'<b>'+esc(c.name)+'</b></div><div><div class="steps" aria-label="Round '+Math.min(r,3)+' of 3">'+[1,2,3].map(n=>'<i class="'+(n<=r?'on':'')+'"></i>').join('')+'</div><div class="rlabel">'+esc(st.round>=4?'The reveal':ROUNDNAME[st.round])+'</div></div></div>';}
+function topbar(c){const r=Math.min(st.round,4);return '<div class="topbar"><div class="who">'+mono(c,36)+'<b>'+esc(c.name)+'</b><span class="ldot'+(liveOK?' on':'')+'" id="ldot" title="'+(liveOK?'Connected to the host':'Not connected')+'"></span></div><div><div class="steps" aria-label="Round '+Math.min(r,3)+' of 3">'+[1,2,3].map(n=>'<i class="'+(n<=r?'on':'')+'"></i>').join('')+'</div><div class="rlabel">'+esc(st.round>=4?'The reveal':ROUNDNAME[st.round])+'</div></div></div>';}
 function newCount(){return Math.max(0,Math.min(st.round,3)-(st.readR||1));}
 function tabs(){const n=newCount();const t=(id,ic,label,b)=>'<button type="button" data-tab="'+id+'" class="'+(st.tab===id?'on':'')+'" aria-current="'+(st.tab===id?'page':'false')+'"><span class="ic" aria-hidden="true">'+ic+'</span>'+label+(b?'<span class="badge">'+b+' new</span>':'')+'</button>';
 return '<nav class="tabs" aria-label="Sections">'+t('story','📜','My story')+t('clues','🔎','Clues',n)+t('sus','🕵️','Suspects')+'</nav>';}
@@ -481,8 +495,8 @@ return h;}
 
 function renderChar(c){
 document.body.classList.add('player');
-if(!st.seen)return welcome(c);
 if(st.voteEnd&&st.round<4)return voteCard(c);
+if(!st.seen)return welcome(c);
 if(st.round>=4&&!st.revealSeen)return revealSeq(c);
 st.tab=st.tab||'story';
 if(st.tab==='clues'&&(st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}
@@ -530,7 +544,7 @@ if(st.code===HOST){document.body.classList.remove('player');app.innerHTML=render
 else if(ALL[st.code])app.innerHTML=renderChar(ALL[st.code]);
 else{st.code='';document.body.classList.remove('player');app.innerHTML=START;bindStart();return;}
 bindCommon();
-const tl=document.getElementById('hvtally');if(tl)tl.innerHTML=tallyHTML();
+const tl=document.getElementById('hvtally');if(tl)tl.innerHTML=tallyHTML();const ph=document.getElementById('phones');if(ph)ph.innerHTML=phonesHTML();
 if(document.getElementById('rv'))runReveal(ALL[st.code]);
 const nv=document.querySelector('.envl.opening #vault:not(.show)');if(nv)setTimeout(()=>nv.click(),900);
 if(st.tab==='clues'&&ALL[st.code]&&st.seen){if((st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}}
