@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harry Potter film quiz</title>
+<meta name="claude:search" content="A Harry Potter film quiz for a party or game night: 21 multiple-choice questions worth 1, 2 or 3 points, each labelled with its film, plus a tie-breaker. The host shows one question at a time, taps to reveal the answer and gives points to four teams. Deep purple page with candles and four coloured answer tiles, like a pub quiz or trivia game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#25103a;--deep:#180826;--ink:#fff;--soft:#d9c8ea;--flame:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.45 Alegreya,Georgia,serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch",Alegreya,serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:700 18px/1.2 Alegreya,Georgia,serif;color:var(--ink);cursor:pointer;border:0;min-height:48px;border-radius:12px;padding:10px 20px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--flame);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;background:linear-gradient(#180826,#25103a);padding:18px 0 6px;overflow:hidden}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative}
+header h1{font-size:clamp(28px,4.4vw,42px);color:var(--flame)}
+#count{color:var(--soft);white-space:nowrap}
+#bar{height:6px;background:#3b2154;margin-top:14px}#bar i{display:block;height:100%;background:var(--flame);transition:width .3s}
+</style>
+<header><div class="wrap"><h1>Harry Potter film quiz</h1><span id="count"></span></div><div id="bar"><i></i></div></header>
+
+<style>
+#stage{padding-block:clamp(18px,3vw,36px)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--soft);font-size:clamp(17px,2vw,22px)}
+.candles{display:flex;gap:7px;align-items:flex-end}
+.candles svg{width:18px;height:40px}
+#q{font-size:clamp(30px,4.6vw,54px);font-weight:600;margin:14px 0 clamp(18px,2.6vw,30px);min-height:2.1em}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#opts button{display:flex;align-items:center;gap:16px;text-align:left;font-size:clamp(20px,2.5vw,29px);min-height:clamp(74px,10vw,112px);padding:14px 20px;transition:opacity .2s,transform .2s}
+#opts b{font:700 1.5em/1 "Grenze Gotisch",serif;flex:none;width:1.1em;text-align:center}
+#opts button:nth-child(1){background:#a3162e}#opts button:nth-child(2){background:#1b4fa0}
+#opts button:nth-child(3){background:#8a5200}#opts button:nth-child(4){background:#0f6a5b}
+#opts.done button{opacity:.28}
+#opts.done .right{opacity:1;outline:5px solid var(--flame);transform:scale(1.015)}
+#opts.done .wrong{opacity:.6;text-decoration:line-through}
+#ans{min-height:1.6em;margin:16px 0 0;font-size:clamp(19px,2.2vw,25px);color:var(--flame);font-weight:700}
+.tie{background:var(--deep);border-radius:14px;padding:22px;font-size:clamp(20px,2.4vw,27px);grid-column:1/-1}
+.nav{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+.nav button{background:#4a2b69}.nav #next{background:var(--flame);color:#25103a;margin-left:auto}
+@media(max-width:560px){#opts{grid-template-columns:minmax(0,1fr);gap:10px}#opts button{min-height:62px}.nav button{flex:1;padding:10px 8px}.nav #next{margin:0}}
+</style>
+<main id="stage" class="wrap">
+<div class="top"><span class="candles" id="pts" role="img"></span><span id="film"></span></div>
+<h2 id="q" aria-live="polite"></h2>
+<div id="opts"></div>
+<p id="ans" aria-live="polite"></p>
+<div class="nav"><button type="button" id="back">Back</button><button type="button" id="show">Show answer</button><button type="button" id="next">Next question</button></div>
+</main>
+
+<style>
+#score{background:var(--deep);padding:22px 0 26px}
+#score p{margin:0 0 12px;color:var(--soft)}
+#teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#teams button{background:#351a4f;padding:12px 8px;border:2px solid transparent}
+#teams button[aria-pressed=true]{border-color:var(--flame)}
+#teams strong{display:block;font:700 42px/1 "Grenze Gotisch",serif;color:var(--flame);margin-top:4px}
+#reset{background:none;color:var(--soft);text-decoration:underline;padding:10px 0;margin-top:6px}
+@media(max-width:560px){#teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{padding:20px 0 40px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--flame)}
+#all{padding-left:1.6em;max-width:75ch}#all li{margin-bottom:14px}#all span{color:var(--soft)}#all b{color:var(--flame)}
+</style>
+<section id="score"><div class="wrap"><p>Tap a team that got it right. They get this question's points. Tap again to undo.</p><div id="teams"></div><button type="button" id="reset">Start the quiz again</button></div></section>
+<footer class="wrap"><details><summary>All questions and answers (host only)</summary><ol id="all"></ol></details></footer>
+
+<script>
+{
+const Q=[
+[1,"Goblet of Fire","Who does Harry take to the Yule Ball?",["Cho Chang","Padma Patil","Parvati Patil","Ginny Weasley"],2],
+[1,"Order of the Phoenix","What is the name of the magazine Luna's father runs?",["The Daily Prophet","The Quibbler","Witch Weekly","The Seer"],1],
+[1,"Order of the Phoenix","In which pub does Dumbledore's Army first meet?",["The Three Broomsticks","The Leaky Cauldron","The White Wyvern","The Hog's Head"],3],
+[1,"Deathly Hallows Part 1","What words are on the Snitch Dumbledore leaves Harry?",["I open when needed","I open for the worthy","I open at the close","I open at the end"],2],
+[1,"Half-Blood Prince","Whose love potion does Ron eat by accident?",["Lavender Brown's","Romilda Vane's","Cho Chang's","Pansy Parkinson's"],1],
+[1,"Philosopher's Stone","Who teaches the first flying lesson?",["Madam Pince","Professor Sprout","Oliver Wood","Madam Hooch"],3],
+[1,"Order of the Phoenix","What is the name of the house-elf at Sirius's family home?",["Kreacher","Winky","Hokey","Dobby"],0],
+[2,"Philosopher's Stone","In the giant chess game, which piece does Ron replace?",["Bishop","Knight","Castle","King"],1],
+[2,"Goblet of Fire","Who tells Harry to take the golden egg into the bath?",["Moody","Hagrid","Cedric","Neville"],2],
+[2,"Deathly Hallows Part 2","Which ghost tells Harry about the lost diadem?",["The Grey Lady","Moaning Myrtle","Nearly Headless Nick","The Bloody Baron"],0],
+[2,"Deathly Hallows Part 1","What does Hermione do to Harry when the Snatchers are about to catch them?",["Makes him invisible","Makes his face swell up","Changes his hair colour","Turns him into Ron"],1],
+[2,"Deathly Hallows Part 1","Whose Patronus leads Harry to the sword in the frozen lake?",["Snape's","Dumbledore's","Lily's","Ron's"],0],
+[2,"Deathly Hallows Part 2","What are Snape's last words to Harry?",["“Always”","“Look after them”","“Forgive me”","“You have your mother's eyes”"],3],
+[2,"Deathly Hallows Part 2","Which Horcrux is hidden in Bellatrix's vault?",["Slytherin's locket","Hufflepuff's cup","Ravenclaw's diadem","The ring"],1],
+[3,"Deathly Hallows Part 2","Who did the Elder Wand belong to just before Harry?",["Snape","Voldemort","Dumbledore","Draco"],3],
+[3,"Prisoner of Azkaban","How does Hermione save Harry from Lupin when he's a werewolf?",["She casts a shield","She throws a stone","She howls like a wolf","She sends Crookshanks to distract him"],2],
+[3,"Half-Blood Prince","Who did Snape make the Unbreakable Vow with?",["Bellatrix","Narcissa","Dumbledore","Lucius"],1],
+[3,"Deathly Hallows Part 2","What does Harry do with the Elder Wand at the end?",["Snaps it and throws it away","Puts it back in Dumbledore's tomb","Keeps it","Gives it to McGonagall"],0],
+[3,"Half-Blood Prince","What turned Dumbledore's hand black?",["Voldemort's curse in a duel","A poisoned drink","Bellatrix's knife","Putting on a cursed ring"],3],
+[3,"Goblet of Fire","What habit gives away Barty Crouch Jr. to his father?",["Blinking fast","Flicking his tongue","Cracking his knuckles","Whistling"],1],
+[3,"Chamber of Secrets","Harry gets the words wrong when he first travels by fireplace. What does he say instead of “Diagon Alley”?",["“Dragon Alley”","“Diagonally”","“Dying Alley”","“Daily Alley”"],1]
+];
+const TIE="Diary, ring, locket, cup, diadem, Nagini, and Harry himself";
+const $=i=>document.getElementById(i),L="ABCD",T=Q.length,KEY="hp-film-quiz";
+let s={i:0,pick:{},won:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.pick&&v.won&&v.i>=0&&v.i<=T)s=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const candle='<svg viewBox="0 0 18 40" aria-hidden="true"><path d="M9 1c5 6 4 11 0 12-4-1-5-6 0-12z" fill="#ffd166"/><path d="M4 16h10v23H4z" fill="#fff"/><path d="M10 16h4v23h-4z" fill="#d9c8ea"/></svg>';
+const total=t=>Object.entries(s.won).reduce((a,[q,w])=>a+(w.includes(t)?Q[q][0]:0),0);
+function draw(){
+ const tie=s.i===T,q=Q[s.i],p=s.pick[s.i],done=p!==undefined;
+ $("count").textContent=tie?"Tie-breaker":"Question "+(s.i+1)+" of "+T;
+ document.querySelector("#bar i").style.width=(tie?100:(s.i+1)/T*100)+"%";
+ $("pts").innerHTML=tie?"":candle.repeat(q[0]);
+ $("pts").setAttribute("aria-label",tie?"Tie-breaker":q[0]+" points");
+ $("film").textContent=tie?"Only if two teams are level":q[0]+(q[0]>1?" points":" point")+", "+q[1];
+ $("q").textContent=tie?"Name all seven Horcruxes. The team with the most wins.":q[2];
+ $("opts").className=done?"done":"";
+ $("opts").innerHTML=tie?(done?'<div class="tie">'+TIE+"</div>":""):q[3].map((o,k)=>'<button type="button" data-o="'+k+'" class="'+(done?(k===q[4]?"right":k===p?"wrong":""):"")+'"><b>'+L[k]+"</b><span>"+o+"</span></button>").join("");
+ $("ans").textContent=!tie&&done?"Answer: "+L[q[4]]+", "+q[3][q[4]]:"";
+ $("show").disabled=done;$("back").disabled=s.i===0;$("next").disabled=tie;
+ $("next").textContent=s.i===T-1?"Tie-breaker":"Next question";
+ const w=s.won[s.i]||[];
+ $("teams").innerHTML=[1,2,3,4].map(t=>'<button type="button" data-t="'+t+'" '+(tie?"disabled":"")+' aria-pressed="'+w.includes(t)+'">Team '+t+"<strong>"+total(t)+"</strong></button>").join("");
+}
+const go=d=>{const n=s.i+d;if(n<0||n>T)return;s.i=n;save();draw();scrollTo(0,0)};
+const reveal=k=>{if(s.pick[s.i]!==undefined)return;s.pick[s.i]=k;save();draw()};
+$("opts").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)reveal(+b.dataset.o)});
+$("show").addEventListener("click",()=>reveal(-1));
+$("next").addEventListener("click",()=>go(1));
+$("back").addEventListener("click",()=>go(-1));
+$("teams").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||s.i===T)return;const t=+b.dataset.t,w=s.won[s.i]||[];s.won[s.i]=w.includes(t)?w.filter(x=>x!==t):[...w,t];save();draw();document.querySelector('[data-t="'+t+'"]').focus()});
+let sure=0;
+$("reset").addEventListener("click",e=>{if(!sure){sure=setTimeout(()=>{sure=0;e.target.textContent="Start the quiz again"},4000);e.target.textContent="Tap again to clear all scores";return}clearTimeout(sure);sure=0;e.target.textContent="Start the quiz again";s={i:0,pick:{},won:{}};save();draw();scrollTo(0,0)});
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+$("all").innerHTML=Q.map(q=>"<li>"+q[2]+" <span>("+q[1]+", "+q[0]+(q[0]>1?" points":" point")+")</span><br>"+q[3].map((o,k)=>k===q[4]?"<b>"+L[k]+") "+o+"</b>":L[k]+") "+o).join(" &nbsp; ")+"</li>").join("")+"<li>Tie-breaker: name all seven Horcruxes.<br><b>"+TIE+"</b></li>";
+draw();
+}
+</script>
+</body>
+</html>
