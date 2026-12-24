@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murder on the Hogwarts Express</title>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#0d1024;--sky2:#1c1f3f;--parch:#f3e6c8;--parch2:#e6d3a8;--ink:#2a1a0e;--gold:#e8b84a;--wax:#9b1d2a;--soft:#b9b3d6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sky);color:#f1ecff;font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:linear-gradient(180deg,#05061a 0%,var(--sky2) 70%,var(--sky) 100%);padding:28px max(5vw,16px) 0;overflow:hidden}
+.hero svg{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+.hero h1{font-size:clamp(34px,8vw,52px);color:var(--gold);text-align:center;margin-top:-8px}
+.hero p{text-align:center;color:var(--soft);margin:8px auto 0;max-width:34em;font-style:italic}
+.candle{animation:flick 2.6s ease-in-out infinite alternate}
+.candle:nth-child(2n){animation-duration:3.3s}
+@keyframes flick{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 760 250" role="img" aria-label="A castle at night under a full moon with floating candles">
+<defs><radialGradient id="m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#f0d98f"/></radialGradient></defs>
+<circle cx="600" cy="70" r="46" fill="url(#m)"/><circle cx="586" cy="60" r="7" fill="#e6cd85" opacity=".6"/><circle cx="612" cy="84" r="5" fill="#e6cd85" opacity=".6"/>
+<g fill="#fff" opacity=".8"><circle cx="80" cy="40" r="1.6"/><circle cx="170" cy="90" r="1.2"/><circle cx="300" cy="30" r="1.4"/><circle cx="420" cy="70" r="1"/><circle cx="700" cy="150" r="1.3"/><circle cx="500" cy="25" r="1.1"/><circle cx="40" cy="120" r="1"/></g>
+<path d="M0 250V205h70v-40l14-30 14 30v40h40v-70l20-46 20 46v70h50v-30h30v-60l26-60 26 60v60h30v30h60v-90l22-50 22 50v90h40v-50l18-40 18 40v50h70v-30l14-28 14 28v30h120v45z" fill="#090a18"/>
+<g fill="#f3c14f"><rect x="186" y="150" width="6" height="10" rx="1"/><rect x="292" y="120" width="6" height="11" rx="1"/><rect x="408" y="160" width="6" height="10" rx="1"/><rect x="492" y="178" width="5" height="9" rx="1"/></g>
+<g><g class="candle"><rect x="120" y="60" width="9" height="30" fill="#f6ead0"/><path d="M124.5 46c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="250" y="88" width="9" height="28" fill="#f6ead0"/><path d="M254.5 74c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="380" y="50" width="9" height="30" fill="#f6ead0"/><path d="M384.5 36c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="480" y="100" width="9" height="26" fill="#f6ead0"/><path d="M484.5 86c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="690" y="40" width="9" height="28" fill="#f6ead0"/><path d="M694.5 26c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g></g>
+</svg>
+<h1>Murder on the Hogwarts Express</h1>
+<p>Lucius Malfoy is dead, and the train is stuck in the snow. Everyone on board is a suspect. One of you did it.</p>
+<div style="height:28px"></div>
+</header>
+
+<style>
+main{padding:0 max(5vw,16px) 56px;max-width:760px;margin:0 auto}
+.card{background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);border-radius:14px;padding:22px 20px;margin-top:22px;box-shadow:0 10px 30px #0008}
+.card h2{font-size:clamp(28px,6vw,38px);color:var(--wax)}
+.card h3{font-size:22px;color:var(--wax);margin-top:20px}
+.card p{margin:8px 0}
+.form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.form input{flex:1 1 200px;min-height:48px;font-size:18px;padding:8px 14px;border-radius:10px;border:2px solid #b38a4a;background:#fffaf0;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.form input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{min-height:48px;padding:8px 18px;border-radius:10px;border:0;background:var(--wax);color:#fff6e6;cursor:pointer}
+button.ghost{background:transparent;color:var(--wax);border:2px solid var(--wax)}
+.err{color:var(--wax);font-style:italic;min-height:1.5em;margin:6px 0 0}
+.seal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--wax);color:#ffe7b0;font:28px "IM Fell English",serif;box-shadow:inset 0 -4px 0 #0003;float:right;margin:0 0 8px 12px}
+.meta{font-style:italic;color:#6b4a2a}
+.secret{background:#2a1a0e;color:#f3e6c8;border-radius:10px;padding:12px 14px;margin-top:10px}
+.secret b{color:var(--gold)}
+ul.c{padding-left:1.2em;margin:6px 0}ul.c li{margin:6px 0}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vbtn{min-height:52px;background:#fff;color:inherit;border:2px solid var(--gold);font-size:16px}.vbtn.on{background:var(--gold);color:#1b1424;font-weight:600}
+.goal{border-left:4px solid var(--gold);padding:6px 10px;background:#fff6dd;margin:8px 0;border-radius:0 8px 8px 0}
+.locked{opacity:.75;font-style:italic;border:2px dashed #b38a4a;border-radius:10px;padding:12px;margin-top:16px}
+.foot{color:var(--soft);text-align:center;font-style:italic;margin-top:28px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tally{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:6px 0}
+.tally button{min-height:44px;min-width:44px;padding:0 10px}
+.tally span.n{font-size:22px;min-width:2.2em;text-align:center;font-family:"IM Fell English",serif}
+.codes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.codes b{font-family:"IM Fell English",serif;letter-spacing:.05em}
+details{margin-top:10px}summary{cursor:pointer;color:var(--wax);font-weight:600;min-height:44px;display:flex;align-items:center}
+.howler{background:#7a1420;color:#ffe9c9;border-radius:12px;padding:14px;font-style:italic}
+.timer{font:40px "IM Fell English",serif;color:var(--wax)}
+</style>
+<style>
+/* ===== UX layer ===== */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.player main{padding-bottom:120px}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:18px auto 6px;perspective:800px}
+.env .back{position:absolute;inset:0;background:linear-gradient(160deg,#e9d6aa,#cdb07a);border-radius:8px;box-shadow:0 18px 40px #000a}
+.env .letter{position:absolute;left:8%;right:8%;top:12%;bottom:10%;background:#fffaf0;border-radius:4px;transition:transform .9s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center;font:20px "IM Fell English",serif;color:var(--wax)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#dcc08a,#c7a66d);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:2;border-radius:8px 8px 0 0}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#e3cc98,#c9a86f);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:3}
+.env .wax{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4303f,#7a0f1c);z-index:4;display:grid;place-items:center;color:#ffd9a0;font:30px "IM Fell English",serif;box-shadow:0 3px 0 #0005;transition:transform .5s,opacity .5s}
+.env.open .wax{transform:scale(1.5) rotate(25deg);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .letter{transform:translateY(-62%)}
+.env{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.teaser{display:flex;justify-content:center;gap:18px;margin:14px 0 4px;flex-wrap:wrap;color:#6b4a2a;font-style:italic;font-size:15px}
+.teaser span::before{content:"✦ ";color:var(--gold)}
+/* character reveal */
+.full{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 18px}
+.youare{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;animation:fadeup .8s .2s forwards}
+.crest{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font:56px "IM Fell English",serif;color:#fff3d6;margin:18px auto;box-shadow:0 0 0 6px #0004,0 0 60px var(--glow,#e8b84a88);opacity:0;animation:pop .9s .9s cubic-bezier(.2,1.4,.4,1) forwards}
+.bigname{font:clamp(40px,10vw,64px) "IM Fell English",serif;color:var(--gold);opacity:0;animation:fadeup .8s 1.5s forwards}
+.full .role{color:var(--soft);font-style:italic;opacity:0;animation:fadeup .8s 1.9s forwards}
+.full .go{margin-top:28px;opacity:0;animation:fadeup .8s 2.4s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.mono{display:inline-grid;place-items:center;border-radius:50%;color:#fff3d6;font-family:"IM Fell English",serif;flex:none}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:#0d1024ee;backdrop-filter:blur(8px);padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff14}
+.topbar .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.topbar .who b{font:20px "IM Fell English",serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{width:28px;height:6px;border-radius:3px;background:#ffffff22}
+.steps i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.rlabel{font-size:13px;color:var(--soft);font-style:italic;white-space:nowrap}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0d1ff2;backdrop-filter:blur(8px);border-top:1px solid #ffffff1a;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;color:var(--soft);border-radius:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;position:relative}
+.tabs button .ic{font-size:21px;line-height:1}
+.tabs button.on{color:var(--gold)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+.badge{position:absolute;top:8px;left:calc(50% + 10px);background:var(--wax);color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.fab{position:fixed;right:16px;bottom:78px;z-index:31;border-radius:999px;background:linear-gradient(135deg,#f3cf6a,#c8902b);color:#2a1a0e;font-weight:600;box-shadow:0 8px 24px #000a,0 0 24px #e8b84a66;padding:10px 18px;min-height:52px}
+.fab::before{content:"✦ "}
+/* cards inside player */
+.panel{animation:fadeup .4s}
+.quote{background:#fff6dd;border-radius:12px;padding:10px 14px;margin:8px 0;font-style:italic;position:relative}
+.whisper{background:#2b2244;color:#efe8ff;border-radius:12px;padding:12px 14px;margin-top:8px}
+.whisper::before{content:"🤫 Gossip";display:block;font-size:13px;color:var(--soft);margin-bottom:4px;font-style:normal}
+.vault{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;cursor:pointer;background:#2a1a0e;color:#f3e6c8;padding:14px;min-height:96px;border:0;width:100%;text-align:left;font-size:inherit;display:block}
+.vault p{filter:blur(9px);transition:filter .35s;user-select:none}
+.vault .cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-style:italic;color:var(--gold);background:#2a1a0ecc;transition:opacity .35s;padding:10px}
+.vault.show p{filter:none}.vault.show .cover{opacity:0;pointer-events:none}
+.vault b{color:var(--gold)}
+.fold summary{font:22px "IM Fell English",serif}
+.clue{border-left:5px solid var(--gold)}
+.clue.new{animation:glow 2.2s ease-out 2}
+@keyframes glow{0%{box-shadow:0 0 0 0 #e8b84acc}100%{box-shadow:0 0 0 18px #e8b84a00}}
+.newtag{display:inline-block;background:var(--wax);color:#fff;font:600 12px "EB Garamond",serif;padding:2px 8px;border-radius:8px;vertical-align:middle;margin-left:8px;letter-spacing:.05em}
+.sealed{margin-top:22px;border-radius:14px;border:2px dashed #e8b84a66;padding:18px;text-align:center;color:var(--soft)}
+.sealed .w{font-size:34px;display:block;filter:grayscale(.3)}
+/* suspects */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sus{background:#fffaf0;border:2px solid #d9c497;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.sus .top{display:flex;align-items:center;gap:8px}
+.sus .nm{font-weight:600;line-height:1.15}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lv button{min-height:40px;padding:2px;font-size:13px;background:#efe3c4;color:var(--ink);border-radius:8px}
+.lv button.on[data-l="0"]{background:#3f7d4a;color:#fff}
+.lv button.on[data-l="1"]{background:#c8902b;color:#fff}
+.lv button.on[data-l="2"]{background:var(--wax);color:#fff}
+.sus.l2{border-color:var(--wax);box-shadow:0 0 0 2px #9b1d2a55}
+.sus textarea{font:15px "EB Garamond",serif;border:1px solid #d9c497;border-radius:8px;padding:6px;min-height:40px;resize:vertical;background:#fff;color:var(--ink)}
+.prime{display:flex;align-items:center;gap:12px;background:#2a1a0e;color:#f3e6c8;border-radius:12px;padding:12px;margin-top:10px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);width:min(760px,100%);border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#fff6cfee 0%,#e8b84a99 35%,#0d102400 70%);animation:flash 1.5s forwards}
+.flash b{font:clamp(48px,14vw,96px) "IM Fell English",serif;color:#2a1a0e;text-shadow:0 0 30px #fff;animation:pop .6s}
+@keyframes flash{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.spark{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;animation:spark 1s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+/* vote */
+.vote{min-height:100svh;padding:24px max(5vw,16px) 40px;text-align:center;background:radial-gradient(circle at 50% 0,#3a0d16,#0d1024 60%)}
+.vote h2{font:clamp(34px,9vw,52px) "IM Fell English",serif;color:var(--gold)}
+.ring{position:relative;width:150px;height:150px;margin:14px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font:44px "IM Fell English",serif;color:#fff}
+.ring.hurry .t{color:#ff6b6b;animation:pulse .5s infinite}
+.vgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px;text-align:left}
+.vb{display:flex;align-items:center;gap:10px;background:#ffffff10;color:#f1ecff;border:2px solid #ffffff22;border-radius:12px;padding:8px 10px;min-height:60px;font-size:16px}
+.vb.on{border-color:var(--gold);background:#e8b84a22;box-shadow:0 0 18px #e8b84a55}
+.locked-in{color:var(--gold);font-style:italic;min-height:1.6em;margin-top:10px}
+/* reveal */
+.reveal{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;background:#05050d}
+.reveal .dots{font:italic 26px "EB Garamond",serif;color:var(--soft)}
+.reveal .dots span{animation:blink 1.2s infinite}.reveal .dots span:nth-child(2){animation-delay:.2s}.reveal .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.15}}
+.slam{font:clamp(44px,12vw,76px) "IM Fell English",serif;color:#ff4d5e;text-shadow:0 0 40px #ff4d5e88;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+.verdict{margin-top:16px;font:22px "EB Garamond",serif;animation:fadeup .6s}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+body.player .hero{display:none}
+body.player main{padding-left:0;padding-right:0;max-width:none}
+.player .foot{margin-bottom:140px}
+
+/* ===== magic v2 ===== */
+#magic{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app,.topbar,.tabs,.fab{position:relative;z-index:1}
+.topbar{position:sticky}.tabs,.fab{position:fixed}
+#magic .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.1;transform:scale(.6)}to{opacity:1;transform:scale(1.4)}}
+#magic .mt{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffd36b;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(30px,-105vh)}}
+#magic .cd{position:absolute;width:7px;height:22px;background:#f6ead0;border-radius:2px;opacity:.35;animation:flick 3s ease-in-out infinite alternate}
+#magic .cd b{position:absolute;left:-2px;top:-12px;width:11px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb02e 60%,transparent 70%);filter:blur(.3px);animation:fl .4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(1.15,1.25) translateY(-1px)}}
+.spark.tiny{width:4px;height:4px;box-shadow:0 0 6px #ffd36b;animation-duration:.8s}
+.shim{background:linear-gradient(90deg,var(--c1,#9b1d2a) 0%,var(--c2,#d4892b) 45%,var(--c1,#9b1d2a) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 5s linear infinite}
+.bigname.shim{--c1:#e8b84a;--c2:#fff6d6}
+@keyframes shim{to{background-position:-220% 0}}
+.unfurl{animation:unfurl .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unfurl{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-10px) scaleY(.96);opacity:.3}to{clip-path:inset(0 0 0 0 round 14px);transform:none;opacity:1}}
+.ink{opacity:0;filter:blur(4px);animation:inkin .7s forwards}
+@keyframes inkin{to{opacity:1;filter:none}}
+/* sealed secret */
+.vault{min-height:150px;background:linear-gradient(170deg,#3a2614,#1d120a);padding:18px;text-align:center}
+.vault .sealwrap{position:absolute;left:50%;top:38%;width:78px;height:78px;margin:-39px 0 0 -39px;z-index:3;transition:opacity .4s .5s}
+.vault .half{position:absolute;top:0;width:39px;height:78px;background:radial-gradient(circle at 100% 40%,#c4303f,#7a0f1c);transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.vault .half.l{left:0;border-radius:39px 0 0 39px}
+.vault .half.r{right:0;border-radius:0 39px 39px 0;background:radial-gradient(circle at 0 40%,#c4303f,#7a0f1c)}
+.vault .sealtxt{position:absolute;inset:0;display:grid;place-items:center;font:34px "IM Fell English",serif;color:#ffd9a0;transition:opacity .2s}
+.vault .cover{position:absolute;left:0;right:0;bottom:14px;inset:auto 0 14px 0;background:none;color:var(--gold)}
+.vault .inside{display:block;opacity:0;transform:scale(.96);transition:opacity .6s .35s,transform .6s .35s}
+.vault .inside .stext{display:block;margin-top:6px}
+.vault.show .half.l{transform:translate(-70px,30px) rotate(-40deg);opacity:0}
+.vault.show .half.r{transform:translate(70px,30px) rotate(40deg);opacity:0}
+.vault.show .sealtxt,.vault.show .cover{opacity:0}
+.vault.show .inside{opacity:1;transform:none}
+.vault.show .sealwrap{pointer-events:none}
+/* owl */
+.owl{position:fixed;z-index:62;left:-140px;top:30%;pointer-events:none;animation:owlfly 2s cubic-bezier(.4,.1,.6,1) forwards}
+.owl .wing{transform-origin:60px 40px;animation:flap .22s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.6)}}
+@keyframes owlfly{0%{transform:translate(0,40px)}50%{transform:translate(60vw,-40px)}100%{transform:translate(calc(100vw + 280px),20px)}}
+/* welcome */
+.pre{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;height:0;overflow:visible}
+.p1{animation:ghost 1.6s .2s}
+.p2{animation:ghost 1.6s 1.6s}
+@keyframes ghost{0%{opacity:0;transform:translateY(10px)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.youare{animation-delay:3.1s!important}
+.crestwrap{position:relative;width:180px;height:180px;display:grid;place-items:center;margin:10px auto}
+.crestwrap .crest{margin:0;animation-delay:3.7s!important}
+.orbit{position:absolute;inset:0;animation:spin 7s linear infinite;opacity:0;animation-name:spin,appear;animation-duration:7s,1s;animation-delay:0s,3.9s;animation-fill-mode:none,forwards;animation-iteration-count:infinite,1}
+.orbit i{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 12px #ffd36b;transform-origin:4px 90px}
+.orbit i:nth-child(2){transform:rotate(60deg)}.orbit i:nth-child(3){transform:rotate(120deg)}.orbit i:nth-child(4){transform:rotate(180deg)}.orbit i:nth-child(5){transform:rotate(240deg)}.orbit i:nth-child(6){transform:rotate(300deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{to{opacity:1}}
+.bigname{animation-delay:4.3s!important}
+.full .role{animation-delay:4.7s!important}
+.full .go{animation-delay:5.2s!important;box-shadow:0 0 24px #9b1d2a88}
+/* envelope glow + burst */
+.env::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#e8b84a33,transparent 65%);z-index:-1;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.6}}
+.env .wax{animation:waxpulse 2s ease-in-out infinite}
+@keyframes waxpulse{50%{box-shadow:0 0 22px #ff6b7a,0 3px 0 #0005}}
+.env.open .letter{box-shadow:0 0 50px #ffe9a8,0 0 120px #e8b84a}
+.tabs button.on .ic{filter:drop-shadow(0 0 8px #e8b84a)}
+.bigname.shim{animation:fadeup .8s 4.3s forwards,shim 5s linear infinite!important;opacity:0}
+.vault{min-height:190px}
+.vault .sealwrap{top:72px}
+.vault .cover{top:auto!important;bottom:16px!important;height:auto;display:block}
+.vault .cover{transition:none!important}.vault.show .cover{visibility:hidden!important}
+.unfurl{animation-fill-mode:backwards!important}
+
+/* ===== step reveal ===== */
+.beats{list-style:none;padding:0;margin:10px 0 0}
+.beats li{position:relative;padding:8px 0 8px 26px;border-bottom:1px dashed #c9ad7a}
+.beats li:last-child{border-bottom:0}
+.beats li::before{content:"✦";position:absolute;left:4px;top:9px;color:#c8902b}
+.beats b.tm{color:var(--wax);font-weight:600}
+.step-closed{text-align:center;padding:26px 20px}
+.step-closed h2{margin-top:6px}
+.reveal-btn{margin-top:14px;min-height:54px;padding:10px 26px;border-radius:999px;font-size:18px;background:linear-gradient(135deg,#b3263a,#7a0f1c);box-shadow:0 0 0 0 #e8b84a99;animation:callme 1.8s ease-out infinite}
+@keyframes callme{0%{box-shadow:0 0 0 0 #e8b84a99}100%{box-shadow:0 0 0 16px #e8b84a00}}
+.scroll{display:flex;justify-content:center;align-items:center;gap:0;margin:0 auto;animation:bob 3s ease-in-out infinite}
+.scroll .rod{width:14px;height:64px;border-radius:7px;background:linear-gradient(90deg,#8a5a1c,#e8b84a,#8a5a1c)}
+.scroll .paper{display:grid;place-items:center;width:64px;height:54px;background:linear-gradient(180deg,#fffaf0,#ecdcb6);font-size:28px;box-shadow:inset 0 0 10px #c9ad7a}
+.note{font-size:54px;line-height:1;color:var(--wax);display:inline-block;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-4px)}}
+.latefade{animation:fadeup .7s both;animation-delay:1.6s}
+.whisperin .whisper{animation:smoke 1s both}
+@keyframes smoke{from{opacity:0;filter:blur(8px);letter-spacing:.12em}to{opacity:1;filter:none;letter-spacing:normal}}
+.ghostcard{margin-top:22px;border:2px dashed #ffffff22;border-radius:14px;padding:20px;text-align:center;color:#ffffff40;font:24px "IM Fell English",serif}
+/* better seal */
+.vault .sealwrap{animation:sealglow 2s ease-in-out infinite;border-radius:50%}
+@keyframes sealglow{50%{box-shadow:0 0 28px 6px #ff4d5e88}}
+.vault .crack{position:absolute;inset:0;z-index:5;opacity:0;stroke-dasharray:90;stroke-dashoffset:90}
+.vault.cracking .crack{opacity:1;animation:crack .35s forwards}
+@keyframes crack{to{stroke-dashoffset:0}}
+.vault.cracking .sealwrap{animation:sealshake .35s}
+@keyframes sealshake{25%{transform:translate(-3px,1px) rotate(-4deg)}50%{transform:translate(3px,-1px) rotate(4deg)}75%{transform:translate(-2px,0)}}
+.vault.show .sealwrap{animation:none}
+.vault.show .crack{opacity:0;transition:opacity .2s}
+.vault.burst::after{content:"";position:absolute;left:50%;top:72px;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff3c4;z-index:6;animation:burst .7s ease-out forwards}
+@keyframes burst{from{transform:scale(1);opacity:1}to{transform:scale(22);opacity:0}}
+.vault .stext{opacity:1}
+.vault.show:not(.done) .stext{animation:inkin 1s .5s both}
+.vault .hide{display:block;margin-top:10px;color:#c9b58a;font-size:13px;font-style:italic}
+
+/* ===== Hogwarts theme ===== */
+.hp-font{font-family:"Cinzel","IM Fell English",serif}
+.player .card{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.5),inset 0 0 8px rgba(80,40,10,.55),0 12px 30px #000b;border-radius:3px;clip-path:polygon(0.0% 0.5%,3.8% 0.2%,7.7% 1.0%,11.5% 0.1%,15.4% 0.9%,19.2% 0.6%,23.1% 0.1%,26.9% 0.8%,30.8% 0.1%,34.6% 0.7%,38.5% 0.1%,42.3% 0.1%,46.2% 0.7%,50.0% 1.3%,53.8% 0.2%,57.7% 0.4%,61.5% 1.0%,65.4% 1.5%,69.2% 0.9%,73.1% 0.6%,76.9% 1.6%,80.8% 0.1%,84.6% 1.4%,88.5% 0.5%,92.3% 0.2%,96.2% 0.2%,100.0% 0.5%,99.2% 3.8%,99.8% 7.7%,99.4% 11.5%,99.4% 15.4%,99.6% 19.2%,99.5% 23.1%,99.9% 26.9%,99.9% 30.8%,99.8% 34.6%,99.3% 38.5%,99.6% 42.3%,99.7% 46.2%,99.4% 50.0%,99.6% 53.8%,99.7% 57.7%,99.2% 61.5%,99.3% 65.4%,99.8% 69.2%,99.4% 73.1%,99.5% 76.9%,99.2% 80.8%,99.3% 84.6%,99.7% 88.5%,99.1% 92.3%,99.9% 96.2%,100.0% 99.3%,96.2% 98.8%,92.3% 99.8%,88.5% 99.2%,84.6% 99.9%,80.8% 98.9%,76.9% 98.8%,73.1% 99.1%,69.2% 98.6%,65.4% 99.5%,61.5% 98.9%,57.7% 99.0%,53.8% 99.1%,50.0% 99.3%,46.2% 98.7%,42.3% 98.5%,38.5% 99.2%,34.6% 98.9%,30.8% 99.9%,26.9% 98.9%,23.1% 99.0%,19.2% 98.4%,15.4% 98.7%,11.5% 99.5%,7.7% 99.4%,3.8% 98.9%,0.0% 100.0%,0.4% 96.2%,0.2% 92.3%,0.1% 88.5%,0.1% 84.6%,0.7% 80.8%,0.1% 76.9%,0.2% 73.1%,0.4% 69.2%,0.8% 65.4%,0.1% 61.5%,0.4% 57.7%,0.5% 53.8%,0.8% 50.0%,0.8% 46.2%,0.8% 42.3%,0.3% 38.5%,0.4% 34.6%,0.3% 30.8%,0.8% 26.9%,0.9% 23.1%,0.1% 19.2%,0.2% 15.4%,0.2% 11.5%,0.2% 7.7%,0.5% 3.8%)}
+.player .card h2{color:#7a1420}
+.tome{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.hbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:12px 18px;border-radius:10px;text-align:left;
+ background:linear-gradient(180deg,#6b121c,#3d070d);color:#f3d27a;border:2px solid #c8962f;box-shadow:inset 0 0 0 4px #3d070d,inset 0 0 0 5px #c8962f66,0 8px 20px #000a;
+ font:600 20px "Cinzel","IM Fell English",serif;letter-spacing:.06em;text-transform:uppercase;position:relative;overflow:hidden}
+.hbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff3c455 50%,transparent 70%);transform:translateX(-120%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+.hbtn .hic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d98a,#a87a2a);color:#3d070d;font-size:22px;box-shadow:0 0 12px #e8b84a88}
+.hbtn .lbl{flex:1}
+.hbtn .lbl small{display:block;font:italic 14px "EB Garamond",serif;letter-spacing:0;text-transform:none;color:#e9c98a;margin-top:2px}
+.hbtn .chev{font-size:18px;transition:transform .3s}
+.hbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.hbtn[aria-expanded="true"]{border-radius:10px 10px 0 0}
+.hpanel{margin-top:-14px;padding:24px 22px 22px;position:relative}
+.hpanel.opening{animation:unroll .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+/* parchment letter */
+.letter{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.55),inset 0 0 8px rgba(80,40,10,.6),0 12px 30px #000b;clip-path:polygon(0.0% 0.7%,3.3% 0.3%,6.7% 0.0%,10.0% 0.5%,13.3% 0.4%,16.7% 0.7%,20.0% 1.1%,23.3% 0.8%,26.7% 0.6%,30.0% 0.7%,33.3% 0.8%,36.7% 0.1%,40.0% 1.1%,43.3% 0.9%,46.7% 1.0%,50.0% 1.0%,53.3% 0.5%,56.7% 0.5%,60.0% 0.1%,63.3% 0.8%,66.7% 0.1%,70.0% 0.1%,73.3% 0.3%,76.7% 0.2%,80.0% 0.4%,83.3% 0.1%,86.7% 0.0%,90.0% 0.2%,93.3% 0.1%,96.7% 0.4%,100.0% 0.0%,99.4% 3.3%,99.6% 6.7%,99.9% 10.0%,99.8% 13.3%,99.7% 16.7%,99.7% 20.0%,99.9% 23.3%,99.4% 26.7%,99.3% 30.0%,99.7% 33.3%,99.7% 36.7%,99.9% 40.0%,99.9% 43.3%,99.8% 46.7%,99.8% 50.0%,99.4% 53.3%,99.9% 56.7%,100.0% 60.0%,99.3% 63.3%,99.6% 66.7%,99.9% 70.0%,99.6% 73.3%,100.0% 76.7%,99.6% 80.0%,99.3% 83.3%,99.4% 86.7%,99.5% 90.0%,99.8% 93.3%,99.7% 96.7%,100.0% 99.8%,96.7% 99.1%,93.3% 99.4%,90.0% 99.1%,86.7% 99.6%,83.3% 99.7%,80.0% 99.0%,76.7% 98.8%,73.3% 99.0%,70.0% 99.0%,66.7% 99.0%,63.3% 99.1%,60.0% 99.7%,56.7% 99.4%,53.3% 99.6%,50.0% 100.0%,46.7% 100.0%,43.3% 99.7%,40.0% 99.7%,36.7% 99.2%,33.3% 98.9%,30.0% 99.5%,26.7% 98.9%,23.3% 98.8%,20.0% 98.9%,16.7% 99.6%,13.3% 99.7%,10.0% 99.7%,6.7% 99.8%,3.3% 99.8%,0.0% 99.3%,0.6% 96.7%,0.6% 93.3%,0.3% 90.0%,0.5% 86.7%,0.6% 83.3%,0.1% 80.0%,0.5% 76.7%,0.7% 73.3%,0.6% 70.0%,0.5% 66.7%,0.3% 63.3%,0.1% 60.0%,0.6% 56.7%,0.2% 53.3%,0.6% 50.0%,0.7% 46.7%,0.3% 43.3%,0.3% 40.0%,0.7% 36.7%,0.5% 33.3%,0.1% 30.0%,0.1% 26.7%,0.1% 23.3%,0.7% 20.0%,0.6% 16.7%,0.1% 13.3%,0.6% 10.0%,0.7% 6.7%,0.5% 3.3%)}
+.letter::before,.letter::after{content:"";position:absolute;width:44px;height:44px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M4 56 V22 Q4 4 22 4 H56' fill='none' stroke='%23a87a2a' stroke-width='2'/><path d='M10 56 V26 Q10 10 26 10 H56' fill='none' stroke='%23a87a2a' stroke-width='1'/><circle cx='22' cy='22' r='3' fill='%23a87a2a'/><path d='M22 14 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z' fill='%23c8962f'/></svg>") no-repeat center/contain;top:10px;left:10px}
+.letter::after{left:auto;right:10px;transform:scaleX(-1)}
+.lhead{text-align:center;font:600 13px "Cinzel",serif;letter-spacing:.18em;color:#7a4a14;text-transform:uppercase;margin:4px 34px 10px}
+.lhead b{display:block;font:22px "IM Fell English",serif;letter-spacing:0;text-transform:none;color:#7a1420;margin-top:4px}
+.letter .beats li{border-bottom-color:#b8925a66}
+.letter .beats li::before{color:#a87a2a}
+.signoff{text-align:right;font:italic 16px "IM Fell English",serif;color:#7a4a14;margin-top:10px}
+/* daily prophet */
+.prophet{background:#e8e2cf url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#1f1a14;font-family:"EB Garamond",serif;box-shadow:0 12px 30px #000b,inset 0 0 30px #00000022;clip-path:polygon(0.0% 0.4%,4.5% 0.5%,9.1% 0.1%,13.6% 0.0%,18.2% 1.0%,22.7% 0.6%,27.3% 0.5%,31.8% 0.9%,36.4% 0.4%,40.9% 0.9%,45.5% 0.8%,50.0% 0.2%,54.5% 0.3%,59.1% 0.3%,63.6% 0.2%,68.2% 0.6%,72.7% 0.3%,77.3% 0.4%,81.8% 0.1%,86.4% 0.9%,90.9% 0.4%,95.5% 0.5%,100.0% 0.6%,99.5% 4.5%,99.7% 9.1%,99.4% 13.6%,99.7% 18.2%,99.7% 22.7%,99.7% 27.3%,100.0% 31.8%,99.7% 36.4%,99.9% 40.9%,100.0% 45.5%,99.5% 50.0%,99.9% 54.5%,99.7% 59.1%,99.6% 63.6%,99.7% 68.2%,99.8% 72.7%,99.7% 77.3%,99.7% 81.8%,99.5% 86.4%,99.9% 90.9%,99.7% 95.5%,100.0% 99.8%,95.5% 99.7%,90.9% 99.2%,86.4% 99.5%,81.8% 99.4%,77.3% 99.2%,72.7% 99.1%,68.2% 99.6%,63.6% 99.4%,59.1% 99.5%,54.5% 99.5%,50.0% 99.3%,45.5% 99.5%,40.9% 99.5%,36.4% 99.5%,31.8% 99.1%,27.3% 99.3%,22.7% 99.1%,18.2% 99.1%,13.6% 99.7%,9.1% 99.4%,4.5% 99.1%,0.0% 99.2%,0.1% 95.5%,0.1% 90.9%,0.3% 86.4%,0.0% 81.8%,0.1% 77.3%,0.0% 72.7%,0.4% 68.2%,0.5% 63.6%,0.5% 59.1%,0.1% 54.5%,0.4% 50.0%,0.4% 45.5%,0.1% 40.9%,0.5% 36.4%,0.6% 31.8%,0.1% 27.3%,0.6% 22.7%,0.2% 18.2%,0.3% 13.6%,0.6% 9.1%,0.5% 4.5%);transform:rotate(-.6deg)}
+.prophet .mast{text-align:center;border-bottom:3px double #1f1a14;padding-bottom:6px;margin-bottom:8px}
+.prophet .mast b{display:block;font:30px "IM Fell English",serif;letter-spacing:.04em}
+.prophet .mast span{font:600 11px "Cinzel",serif;letter-spacing:.2em}
+.prophet .head{font:600 17px "Cinzel",serif;text-transform:uppercase;letter-spacing:.06em;margin:6px 0}
+.prophet p{font-size:18px;line-height:1.5;margin:0}
+.prophet p::first-letter{font:40px/0.9 "IM Fell English",serif;float:left;margin:4px 6px 0 0}
+/* secret envelope */
+.envl{background:linear-gradient(170deg,#e9d3a0,#cdae72);color:#3b2412;border-radius:0 0 8px 8px;box-shadow:0 12px 30px #000b,inset 0 0 30px #7a4a1444;text-align:center;overflow:hidden}
+.envl .vault{background:transparent;color:#3b2412;min-height:200px}
+.envl .vault .inside b{color:#7a1420;font-family:"Cinzel",serif;letter-spacing:.05em}
+.envl .vault .inside{background:#f6ead0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");padding:18px 16px;border-radius:4px;box-shadow:inset 0 0 20px #7a4a1444}
+.envl .vault .cover{color:#7a1420!important}
+.envl .vault .hide{color:#8a6a3a}
+.envl .sealtxt{font-family:"Cinzel",serif!important;font-weight:600}
+
+.ldot{width:10px;height:10px;border-radius:50%;background:#777;flex:none;box-shadow:0 0 0 2px #0006}
+.ldot.on{background:#4cd964;box-shadow:0 0 8px #4cd964}
+.phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.phones span{font-size:14px;padding:4px 10px;border-radius:999px;background:#ddd0b0;color:#6b5a3a}
+.phones span.on{background:#2f7a3d;color:#fff}
+.phones span.voted{background:#c8902b;color:#2a1a0e}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin-top:10px}
+.nums button{min-height:60px;font-size:24px;padding:6px}
+.glink{font-size:17px;font-weight:600;word-break:break-all;background:#00000012;border-radius:8px;padding:10px 12px;user-select:all}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;background:#1f7a45;color:#fff;text-decoration:none;font-weight:600}
+.qr{max-width:240px;margin:16px auto 0;border-radius:10px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}
+.howler.open{font-style:normal}.howler.open p{margin:0 0 10px}.howler.open p:last-child{margin:0}
+.tip{margin-top:14px;padding:12px 14px;border-left:3px solid #a87a2a;background:#7a4a1418;font-size:17px;line-height:1.5}
+</style>
+<main id="app">
+<section class="card" id="start">
+<h2 style="text-align:center">You've been summoned</h2>
+<p style="text-align:center">A murder. Twelve suspects. One killer, and it might be you.</p>
+<div class="env" id="env" aria-hidden="true"><div class="back"></div><div class="letter">Your secret identity</div><div class="flap"></div><div class="front"></div><div class="wax">H</div></div>
+<div class="teaser"><span>A secret role</span><span>Hidden clues</span><span>One killer</span></div>
+<form class="form" id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type your secret code" aria-label="Secret code"><button type="submit">Open my envelope</button></form>
+<p class="err" id="codeErr"></p>
+<p class="meta" style="text-align:center;font-size:15px">Your code is on the card the host gave you. Keep your screen to yourself.</p>
+</section>
+</main>
+
+<script>
+{
+const DATA={"timeline": ["This morning: Ginny finds a black diary in her trunk and gives it to her mum. Molly knows exactly who put it there.", "7:00 pm: The train leaves. Moody collects the wands. Harry brings Sirius on board as a dog.", "7:10 pm: Molly gives red jumpers to Harry, Hermione and Lupin.", "7:15 to 8:00 pm: Lucius threatens Sirius, the Trolley Witch and Harry, and fights with Arthur and Draco.", "8:20 pm: Molly helps at the busy trolley and takes the spare key.", "8:25 pm: Arthur sneaks off to the engine. Molly brings Moody hot milk and a blanket.", "8:30 pm: Moody and the Trolley Witch fall asleep. Narcissa makes Snape promise to protect Draco. Lupin shouts at Lucius about his potion.", "8:35 pm: Molly takes a wand from the stand. It happens to be Snape’s. Sirius hears “Sorry, dear.”", "8:40 pm: Narcissa tells Lucius in the corridor that she’s leaving him. Hermione steals his papers.", "8:45 pm: Hermione leaves and Lucius returns. Harry sees both.", "8:50 pm: Molly brings Lucius a mince pie and the wrapped diary. Sirius hears Draco coming and runs off. Draco hears voices through the door and walks away. Snape sees Arthur in the engine. Molly casts the curse and drops the wand.", "8:53 pm: She locks the door. A strand from the ball of wool in her apron catches in it.", "8:55 pm: Narcissa passes her carrying the tray. Molly hangs the key back on the wrong hook. Dobby pops in, finds the body and takes the cane.", "8:58 pm: Draco finds the door locked.", "9:00 pm: Arthur pulls the wrong lever and the train stops.", "9:05 pm: The Trolley Witch finds Lucius."], "reveal": "<p>It was <b>Molly Weasley<\/b>.<\/p><p>Years ago, Lucius Malfoy slipped a cursed diary to her daughter Ginny, and Ginny nearly died. This morning Ginny found another one in her trunk. This time, her mother got to him first.<\/p><ul class=\"c\"><li>The present was the diary. Molly wasn’t giving Lucius a gift. She was giving it back.<\/li><li>She took the spare key while helping at the trolley, and later hung it on the wrong hook.<\/li><li>She sent Moody to sleep with hot milk and a blanket, took the first wand she touched, and whispered, “Sorry, dear.”<\/li><li>Nobody looks twice at a woman with a tray of mince pies. Narcissa walked straight past her.<\/li><li>The red wool had never been knitted. It came from the ball in her apron pocket.<\/li><li>Her alibi was Arthur. But Arthur was in the engine, stopping the train.<\/li><li>The tears Sirius smelled in that room were hers.<\/li><\/ul><p><b>The red herrings:<\/b> Snape’s wand was simply the first one she touched. Narcissa was leaving her husband, not killing him. Draco only wanted to say sorry. Dobby took the cane so it could never hit anyone again. Hermione stole papers to keep Dobby free. Harry was hiding Sirius. Sirius lost his nerve at the door. Lupin only shouted. The Trolley Witch and Moody were both fast asleep. And Arthur really does just love trains.<\/p>", "opening": ["It’s two nights before Christmas. The Hogwarts Express is racing through the worst snowstorm in fifty years. Inside, there are warm lamps, hot chocolate, and families going home. You are all on that train.", "But in compartment 7, alone behind a closed door, sits Lucius Malfoy. The richest man on board, and the cruellest. By eight o’clock tonight, he has threatened or insulted almost every person in this room. And he is smiling.", "Nine o’clock. The brakes scream. The lamps swing. The train stops dead, in the middle of nowhere.", "Five minutes later, the Trolley Witch brings Lucius his tea and screams.", "<b>Lucius Malfoy is dead.<\/b> No blood. No wound. Not a mark on him. On his lap, a Christmas present, half unwrapped. On the floor, a wand that isn’t his. And his silver snake cane is gone.", "Outside, the snow is perfect. Not one footprint. Nobody has left this train. Which means the killer is still here, sitting among you, right now."], "narrator": "You narrate the whole night.", "finish": "“Twelve suspects. One killer. Trust no one. Now open your phones, and find out what you did tonight.”", "r2": "<div class=\"howler\">Read it out loud: <i>“Lumos! We tested the wand beside the body. The last spell it cast was the Killing Curse. And it belongs to someone in this room. Professor Snape... it’s yours. We also unwrapped the present on Lucius’s lap. No card. No name. Just a small black diary, and every single page is blank.”<\/i><\/div><p>Then: <i>\"Type LUMOS on your phones.\"<\/i> Run 15 to 20 minutes.<\/p>", "r3": "<div class=\"howler\">Read it out loud: <i>“Alohomora! Lucius’s locked case has just sprung open. Inside is a letter he never sent. It says: ‘The little gift is in the trunk. By New Year, the child will do exactly as they’re told.’ It doesn’t say which child. But somebody in this room knows.”<\/i><\/div><p>Then: <i>\"Type ALOHOMORA.\"<\/i> Run 15 to 20 minutes. The killer will try to frame the Trolley Witch.<\/p>", "killer": "Molly Weasley", "short": "Molly", "victim": "Lucius", "he": "she", "r1name": "Round 1: The Train", "gone": "have already been questioned, and proved innocent. They are resting in another carriage", "url": "https://malhotralipika774-cpu.github.io/yule-ball/express/", "drop": ["HONEYDUKES", "GOBLET", "MARAUDER", "HIPPOGRIFF"], "extra": ["TREVOR", "NARGLE"], "tips": {"HONEYDUKES": [["LANTERN", "At nine o’clock, Arthur’s sleeves were black with soot. From knitting?"], ["PARCHMENT", "My red jumper is still wrapped, with the string on. And why would anyone bring a present to a man they were about to kill?"], ["PLATFORM", "Nobody was giving Lucius that diary. Somebody was giving it back. He had sent it to a child, and someone who loves that child found out."]], "GOBLET": [["SHERBET", "I had every wand on this train in my umbrella stand. Nobody could do magic without taking one from me first. Except a house-elf."], ["HOWLER", "There was a strand of red wool caught in the door of compartment 7. Three people were given red jumpers for Christmas: Harry, Hermione and Lupin."], ["LANTERN", "I never nod off on duty. But around 8:25, somebody kind brought me hot milk and tucked a blanket round my knees. I didn’t see who."]], "MARAUDER": [["PHOENIX", "Lucius told the Dementors to meet this train. If he had reached London alive, I’d be back in Azkaban."], ["PLATFORM", "As a dog, I sniffed around compartment 7. I smelled salt. Somebody stood in that room and cried."], ["SHERBET", "At 8:35 somebody took a wand from beside Moody and whispered, “Sorry, dear.” I only saw a pair of sensible brown shoes."]], "HIPPOGRIFF": [["HOWLER", "At 8:50 I was outside Father’s door. He was alive, laughing, and somebody was in there with him. He said, “Prove it.”"], ["PHOENIX", "The other voice was very quiet. It said, “Not again, Lucius.” I couldn’t tell if it was a man or a woman."], ["PARCHMENT", "The last thing that voice said was, “You will never touch another child.” I’m his only child. Did they mean me?"]]}, "patch": [["HONEYDUKES", "SHERBET", "Lupin was shouting at Lucius around 8:30. He looked half wild.", "Harry was creeping up and down the corridor just before nine."], ["HONEYDUKES", "GOBLET", "Line them up and check their sleeves.", "Lupin never even opened his. Check the other two."], ["HONEYDUKES", "GOBLET", "Lupin? The Trolley Witch? Molly?", "The Trolley Witch? Molly? Hermione?"], ["GOBLET", "LANTERN", "Make Moody admit, out loud, what he was doing between 8:30 and 8:55.", "Moody was fast asleep beside it, so anyone could have. Who walked past him?"], ["GOBLET", "BUTTERBEER", "Change the subject: who was guarding those wands?", "Change the subject: who had the spare key?"], ["GOBLET", "MARAUDER", "Moody drinks from a flask every hour and won’t say what’s in it.", "Arthur came running back from the front of the train just after nine."]], "props": {"TREACLE": "Molly: an apron or cardigan, and a plate of biscuits or mince pies to hand round.", "PHOENIX": "Harry: a red jumper, or anything red and woolly.", "PARCHMENT": "Hermione: a red jumper, or anything red and woolly.", "HONEYDUKES": "Lupin: a wrapped parcel (his unopened jumper).", "HOWLER": "Dobby: a pillowcase or odd socks.", "GOBLET": "Moody: an eyepatch and a flask.", "TREVOR": "Neville: a toy toad or frog, if you have one.", "NARGLE": "Luna: something odd in her hair."}, "qr": {"8": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 37 37\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h37v37h-37z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m1 0h6m4 0h3m1 0h2m2 0h7m-33 1h1m5 0h1m1 0h2m1 0h1m4 0h2m4 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m2 0h2m8 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h3m1 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h3m1 0h1m1 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m1 0h5m1 0h1m2 0h2m-25 1h1m1 0h2m1 0h3m4 0h1m1 0h2m1 0h1m3 0h1m4 0h1m2 0h1m1 0h2m-33 1h1m1 0h2m3 0h2m2 0h3m2 0h1m2 0h5m2 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h5m1 0h1m1 0h1m6 0h1m1 0h1m1 0h1m1 0h3m1 0h2m-30 1h1m9 0h1m2 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h1m-32 1h1m5 0h2m1 0h3m3 0h1m1 0h1m1 0h2m1 0h3m2 0h3m1 0h1m-32 1h1m1 0h2m1 0h1m1 0h1m1 0h9m1 0h1m4 0h1m2 0h1m1 0h3m-32 1h2m1 0h1m2 0h4m2 0h3m2 0h6m3 0h3m-28 1h1m2 0h2m1 0h2m3 0h3m1 0h1m3 0h2m3 0h6m-29 1h1m1 0h6m2 0h1m1 0h3m3 0h3m2 0h2m1 0h1m1 0h1m-31 1h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h2m2 0h1m1 0h1m1 0h5m1 0h2m2 0h1m-31 1h1m2 0h2m1 0h2m2 0h2m1 0h2m4 0h1m2 0h5m1 0h2m-32 1h1m7 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h4m2 0h1m2 0h2m-33 1h1m1 0h2m1 0h3m1 0h2m6 0h3m1 0h1m1 0h1m5 0h4m-33 1h5m2 0h2m2 0h4m4 0h3m1 0h1m1 0h2m2 0h2m1 0h1m-30 1h1m1 0h4m3 0h1m3 0h1m1 0h1m4 0h3m2 0h1m2 0h2m-32 1h2m2 0h1m3 0h3m1 0h3m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h2m-33 1h1m3 0h4m1 0h1m2 0h3m2 0h4m1 0h1m1 0h5m2 0h2m-25 1h2m1 0h2m2 0h5m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h2m1 0h4m2 0h1m1 0h2m2 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m2 0h1m1 0h4m4 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h1m2 0h11m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m1 0h1m2 0h3m3 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m4 0h2m1 0h1m1 0h2m-28 1h1m5 0h1m7 0h2m1 0h1m6 0h1m2 0h3m2 0h1m-33 1h7m1 0h1m4 0h1m2 0h2m3 0h1m1 0h1m4 0h1m1 0h1\"/><\/svg>\n", "9": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 37 37\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h37v37h-37z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m1 0h1m1 0h4m4 0h3m1 0h2m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h2m4 0h2m4 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h2m8 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m5 0h2m1 0h1m1 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h3m1 0h1m1 0h5m1 0h1m2 0h2m-25 1h1m1 0h2m1 0h3m4 0h1m1 0h2m1 0h1m3 0h1m4 0h1m2 0h1m1 0h2m-33 1h1m1 0h2m3 0h3m1 0h3m2 0h1m2 0h5m2 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h3m3 0h1m1 0h1m6 0h1m1 0h1m1 0h1m1 0h3m1 0h2m-32 1h1m1 0h1m6 0h1m2 0h2m1 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h1m-32 1h1m3 0h1m1 0h7m2 0h1m1 0h1m1 0h2m1 0h3m2 0h3m1 0h1m-32 1h3m2 0h1m1 0h1m1 0h1m1 0h1m1 0h5m1 0h1m4 0h1m2 0h1m1 0h3m-32 1h2m1 0h1m2 0h1m1 0h2m2 0h3m2 0h6m3 0h3m-28 1h1m1 0h3m1 0h1m3 0h4m1 0h1m3 0h2m3 0h6m-29 1h1m1 0h6m1 0h2m1 0h3m3 0h3m2 0h2m1 0h1m1 0h1m-28 1h3m1 0h1m1 0h2m3 0h2m2 0h1m1 0h1m1 0h5m1 0h2m2 0h1m-32 1h2m3 0h1m1 0h1m3 0h5m4 0h1m2 0h5m1 0h2m-32 1h2m6 0h2m2 0h1m2 0h1m1 0h2m1 0h1m1 0h4m2 0h1m2 0h2m-33 1h4m2 0h2m2 0h1m1 0h3m2 0h3m1 0h1m1 0h1m5 0h4m-33 1h1m2 0h2m2 0h1m2 0h1m1 0h3m4 0h3m1 0h1m1 0h2m2 0h2m1 0h1m-31 1h1m2 0h4m3 0h1m3 0h1m1 0h1m4 0h3m2 0h1m2 0h2m-32 1h1m3 0h1m1 0h9m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h2m-33 1h1m3 0h3m2 0h1m2 0h3m2 0h4m1 0h1m1 0h5m2 0h2m-25 1h2m1 0h2m2 0h5m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h7m2 0h1m1 0h2m2 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m2 0h1m2 0h3m4 0h1m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m2 0h11m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m2 0h3m3 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h3m4 0h2m1 0h1m1 0h2m-28 1h1m5 0h1m4 0h1m2 0h2m1 0h1m6 0h1m2 0h3m2 0h1m-33 1h7m1 0h1m2 0h1m1 0h1m2 0h2m3 0h1m1 0h1m4 0h1m1 0h1\"/><\/svg>\n", "10": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 41 41\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h41v41h-41z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m2 0h1m6 0h2m3 0h1m4 0h1m3 0h7m-37 1h1m5 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h4m2 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m5 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1m3 0h3m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m2 0h2m2 0h4m1 0h4m2 0h1m-27 1h1m1 0h5m2 0h8m4 0h1m3 0h3m2 0h5m-33 1h4m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m-36 1h2m3 0h3m2 0h1m1 0h5m2 0h1m1 0h2m3 0h4m1 0h1m3 0h2m-37 1h2m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m3 0h4m1 0h1m4 0h3m4 0h1m-37 1h4m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h6m1 0h5m-36 1h1m3 0h1m1 0h1m3 0h4m1 0h1m1 0h3m2 0h3m2 0h1m2 0h1m-32 1h3m1 0h3m2 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m-37 1h1m3 0h1m2 0h2m3 0h1m2 0h1m7 0h1m3 0h2m1 0h3m2 0h2m-37 1h1m1 0h2m1 0h3m5 0h1m4 0h5m1 0h2m1 0h4m1 0h1m1 0h3m-36 1h2m2 0h1m2 0h1m2 0h2m2 0h2m4 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h1m1 0h1m1 0h1m1 0h1m6 0h2m2 0h2m1 0h1m2 0h2m2 0h2m1 0h7m-37 1h1m1 0h1m4 0h1m2 0h1m2 0h2m1 0h1m1 0h1m2 0h3m2 0h1m2 0h4m3 0h1m-37 1h3m1 0h1m1 0h4m2 0h1m3 0h3m3 0h2m1 0h6m1 0h3m-33 1h1m2 0h1m1 0h1m1 0h4m3 0h11m1 0h1m4 0h1m-34 1h1m5 0h1m1 0h1m1 0h4m1 0h3m2 0h2m4 0h3m1 0h4m1 0h2m-37 1h6m1 0h2m1 0h5m1 0h7m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m-32 1h4m2 0h2m1 0h1m1 0h1m4 0h1m2 0h2m2 0h3m1 0h1m1 0h2m-36 1h3m4 0h1m2 0h1m1 0h4m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m-34 1h1m5 0h1m2 0h1m2 0h2m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m5 0h2m-37 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m2 0h4m2 0h1m2 0h2m1 0h3m2 0h1m-36 1h1m2 0h1m2 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h12m-28 1h1m3 0h2m4 0h3m1 0h2m3 0h2m3 0h2m-34 1h7m2 0h1m4 0h3m1 0h1m3 0h1m5 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h1m2 0h3m2 0h1m2 0h2m2 0h2m1 0h1m1 0h1m3 0h2m1 0h2m-37 1h1m1 0h3m1 0h1m1 0h1m2 0h2m5 0h8m1 0h6m1 0h3m-37 1h1m1 0h3m1 0h1m1 0h2m3 0h5m3 0h1m2 0h4m1 0h2m1 0h1m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1m2 0h2m4 0h1m2 0h1m-37 1h1m5 0h1m4 0h1m2 0h1m1 0h1m4 0h2m1 0h1m1 0h3m1 0h1m1 0h1m3 0h1m-37 1h7m1 0h4m1 0h2m2 0h1m6 0h3m5 0h5\"/><\/svg>\n", "11": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 41 41\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h41v41h-41z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m2 0h3m3 0h3m3 0h1m4 0h1m3 0h7m-37 1h1m5 0h1m3 0h1m2 0h1m1 0h1m2 0h1m1 0h5m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h3m3 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h1m3 0h1m1 0h1m1 0h2m3 0h1m3 0h3m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h9m1 0h4m2 0h1m-27 1h1m1 0h5m3 0h3m1 0h3m4 0h1m3 0h3m2 0h5m-32 1h3m1 0h1m3 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m-36 1h3m2 0h2m1 0h1m1 0h7m2 0h1m1 0h2m3 0h4m1 0h1m3 0h2m-37 1h2m2 0h1m2 0h3m2 0h2m1 0h1m3 0h4m1 0h1m4 0h3m4 0h1m-37 1h4m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h6m1 0h5m-37 1h2m2 0h2m1 0h1m1 0h1m1 0h4m1 0h1m1 0h3m2 0h3m2 0h1m2 0h1m-32 1h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m-36 1h1m2 0h1m2 0h2m3 0h2m1 0h1m7 0h1m3 0h2m1 0h3m2 0h2m-37 1h3m1 0h4m1 0h1m4 0h1m3 0h5m1 0h2m1 0h4m1 0h1m1 0h3m-36 1h1m6 0h1m1 0h3m2 0h2m4 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h1m1 0h3m1 0h2m4 0h3m2 0h2m1 0h1m2 0h2m2 0h2m1 0h7m-37 1h1m2 0h1m4 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h3m2 0h1m2 0h4m3 0h1m-37 1h3m1 0h1m1 0h1m1 0h2m1 0h2m3 0h3m3 0h2m1 0h6m1 0h3m-35 1h1m1 0h1m1 0h2m1 0h1m2 0h3m3 0h11m1 0h1m4 0h1m-30 1h1m1 0h1m1 0h1m1 0h3m1 0h4m2 0h2m4 0h3m1 0h4m1 0h2m-35 1h4m1 0h6m3 0h7m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m-36 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m2 0h2m2 0h3m1 0h1m1 0h2m-36 1h2m1 0h1m4 0h1m4 0h3m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m-34 1h1m1 0h1m3 0h1m2 0h1m1 0h3m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m5 0h2m-37 1h1m1 0h1m1 0h1m4 0h1m5 0h1m2 0h4m2 0h1m2 0h2m1 0h3m2 0h1m-36 1h1m2 0h1m2 0h8m1 0h1m1 0h1m1 0h1m2 0h1m1 0h12m-28 1h2m2 0h1m5 0h3m1 0h2m3 0h2m3 0h2m-34 1h7m3 0h1m2 0h1m1 0h2m1 0h1m3 0h1m5 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h2m1 0h4m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m3 0h2m1 0h2m-37 1h1m1 0h3m1 0h1m1 0h1m2 0h3m4 0h8m1 0h6m1 0h3m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h3m3 0h1m2 0h4m1 0h2m1 0h1m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h3m4 0h2m4 0h1m2 0h1m-37 1h1m5 0h1m4 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h3m1 0h1m1 0h1m3 0h1m-37 1h7m1 0h3m2 0h2m2 0h1m6 0h3m5 0h5\"/><\/svg>\n", "12": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 41 41\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h41v41h-41z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m2 0h1m1 0h2m4 0h1m3 0h1m4 0h1m3 0h7m-37 1h1m5 0h1m3 0h4m1 0h1m2 0h1m1 0h5m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h5m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m5 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h3m1 0h1m3 0h2m3 0h1m3 0h3m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m2 0h3m1 0h4m1 0h4m2 0h1m-27 1h1m1 0h5m4 0h6m4 0h1m3 0h3m2 0h5m-33 1h1m1 0h2m1 0h2m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m-36 1h2m1 0h1m1 0h2m1 0h1m1 0h1m2 0h4m2 0h1m1 0h2m3 0h4m1 0h1m3 0h2m-37 1h2m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m3 0h4m1 0h1m4 0h3m4 0h1m-37 1h2m1 0h1m1 0h2m1 0h1m4 0h1m1 0h3m1 0h2m1 0h1m2 0h6m1 0h5m-36 1h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h3m2 0h3m2 0h1m2 0h1m-31 1h2m1 0h3m2 0h1m2 0h5m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m-37 1h1m4 0h1m1 0h4m1 0h4m7 0h1m3 0h2m1 0h3m2 0h2m-37 1h10m2 0h3m3 0h5m1 0h2m1 0h4m1 0h1m1 0h3m-34 1h1m6 0h2m3 0h2m4 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h1m1 0h1m1 0h1m1 0h2m3 0h4m2 0h2m1 0h1m2 0h2m2 0h2m1 0h7m-37 1h1m2 0h1m3 0h2m1 0h2m1 0h2m1 0h1m1 0h1m2 0h3m2 0h1m2 0h4m3 0h1m-37 1h2m2 0h1m1 0h1m1 0h2m2 0h1m3 0h3m3 0h2m1 0h6m1 0h3m-33 1h1m2 0h1m1 0h1m1 0h5m2 0h11m1 0h1m4 0h1m-33 1h1m3 0h2m1 0h1m1 0h3m1 0h4m2 0h2m4 0h3m1 0h4m1 0h2m-37 1h5m2 0h7m2 0h7m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m-36 1h1m3 0h3m1 0h1m1 0h1m4 0h1m4 0h1m2 0h2m2 0h3m1 0h1m1 0h2m-36 1h1m1 0h2m1 0h1m5 0h1m1 0h3m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m-34 1h1m1 0h2m2 0h1m1 0h2m2 0h2m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m5 0h2m-37 1h1m1 0h1m1 0h1m3 0h2m1 0h2m2 0h1m2 0h4m2 0h1m2 0h2m1 0h3m2 0h1m-36 1h1m2 0h1m2 0h5m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h12m-28 1h2m2 0h1m5 0h3m1 0h2m3 0h2m3 0h2m-34 1h7m2 0h2m2 0h1m1 0h2m1 0h1m3 0h1m5 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m3 0h2m1 0h2m-37 1h1m1 0h3m1 0h1m1 0h4m1 0h1m4 0h8m1 0h6m1 0h3m-37 1h1m1 0h3m1 0h1m1 0h3m1 0h2m1 0h3m3 0h1m2 0h4m1 0h2m1 0h1m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m5 0h1m3 0h1m1 0h3m1 0h1m2 0h2m4 0h1m2 0h1m-37 1h1m5 0h1m4 0h1m2 0h1m1 0h1m4 0h4m1 0h3m1 0h1m1 0h1m3 0h1m-37 1h7m1 0h3m2 0h2m2 0h1m6 0h3m5 0h5\"/><\/svg>\n", "13": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 41 41\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h41v41h-41z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m2 0h2m1 0h1m2 0h1m1 0h1m3 0h1m4 0h1m3 0h7m-37 1h1m5 0h1m3 0h1m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h1m5 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h2m2 0h2m2 0h2m3 0h1m3 0h3m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h3m1 0h5m1 0h4m2 0h1m-27 1h1m1 0h5m2 0h1m1 0h2m1 0h3m4 0h1m3 0h3m2 0h5m-31 1h2m1 0h1m3 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m-36 1h4m1 0h3m2 0h2m1 0h4m2 0h1m1 0h2m3 0h4m1 0h1m3 0h2m-37 1h2m2 0h1m4 0h1m3 0h1m1 0h1m3 0h4m1 0h1m4 0h3m4 0h1m-37 1h2m1 0h1m1 0h2m1 0h1m4 0h1m1 0h3m1 0h2m1 0h1m2 0h6m1 0h5m-37 1h2m3 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m2 0h3m2 0h1m2 0h1m-31 1h2m1 0h1m1 0h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m-36 1h1m3 0h1m1 0h4m1 0h1m1 0h2m7 0h1m3 0h2m1 0h3m2 0h2m-37 1h1m1 0h1m2 0h4m3 0h1m5 0h5m1 0h2m1 0h4m1 0h1m1 0h3m-35 1h2m1 0h1m5 0h1m3 0h2m4 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h1m1 0h3m1 0h1m4 0h1m1 0h2m2 0h2m1 0h1m2 0h2m2 0h2m1 0h7m-37 1h1m1 0h1m7 0h2m1 0h2m1 0h1m1 0h1m2 0h3m2 0h1m2 0h4m3 0h1m-37 1h2m2 0h1m1 0h4m1 0h2m3 0h3m3 0h2m1 0h6m1 0h3m-35 1h1m1 0h1m1 0h2m1 0h1m2 0h4m2 0h11m1 0h1m4 0h1m-34 1h2m2 0h3m1 0h1m1 0h4m1 0h3m2 0h2m4 0h3m1 0h4m1 0h2m-35 1h3m2 0h2m1 0h3m1 0h1m1 0h7m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m-33 1h1m1 0h3m2 0h3m2 0h1m4 0h1m2 0h2m2 0h3m1 0h1m1 0h2m-36 1h1m4 0h1m1 0h2m1 0h6m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m-34 1h1m2 0h1m2 0h1m1 0h2m1 0h3m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m5 0h2m-37 1h1m1 0h1m1 0h1m4 0h1m2 0h1m2 0h1m2 0h4m2 0h1m2 0h2m1 0h3m2 0h1m-36 1h1m2 0h1m2 0h1m1 0h6m1 0h1m1 0h1m1 0h1m2 0h1m1 0h12m-28 1h1m3 0h2m4 0h3m1 0h2m3 0h2m3 0h2m-34 1h7m7 0h3m1 0h1m3 0h1m5 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2m2 0h2m1 0h1m1 0h1m3 0h2m1 0h2m-37 1h1m1 0h3m1 0h1m1 0h4m6 0h8m1 0h6m1 0h3m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h6m3 0h1m2 0h4m1 0h2m1 0h1m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m5 0h1m3 0h1m1 0h3m4 0h2m4 0h1m2 0h1m-37 1h1m5 0h1m4 0h2m1 0h1m1 0h1m4 0h4m1 0h3m1 0h1m1 0h1m3 0h1m-37 1h7m1 0h4m1 0h2m2 0h1m6 0h3m5 0h5\"/><\/svg>\n", "14": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 41 41\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h41v41h-41z\"/><path class=\"qrline\" stroke=\"#1a1206\" d=\"M2 2.5h7m2 0h1m2 0h1m3 0h2m3 0h1m4 0h1m3 0h7m-37 1h1m5 0h1m3 0h1m2 0h1m4 0h1m1 0h5m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h5m2 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h1m5 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h1m3 0h2m2 0h2m3 0h1m3 0h3m2 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h3m1 0h5m1 0h4m2 0h1m-27 1h1m1 0h5m2 0h3m2 0h3m4 0h1m3 0h3m2 0h5m-34 1h2m1 0h2m1 0h2m6 0h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m-36 1h2m1 0h1m1 0h4m1 0h1m2 0h4m2 0h1m1 0h2m3 0h4m1 0h1m3 0h2m-37 1h5m2 0h1m1 0h1m3 0h1m1 0h1m3 0h4m1 0h1m4 0h3m4 0h1m-37 1h4m1 0h4m4 0h1m1 0h3m1 0h2m1 0h1m2 0h6m1 0h5m-36 1h1m3 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m2 0h3m2 0h1m2 0h1m-32 1h1m1 0h1m2 0h2m3 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m3 0h3m2 0h1m-30 1h2m1 0h1m1 0h1m2 0h1m7 0h1m3 0h2m1 0h3m2 0h2m-35 1h1m1 0h7m2 0h2m3 0h5m1 0h2m1 0h4m1 0h1m1 0h3m-36 1h2m4 0h1m4 0h1m1 0h3m4 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h1m1 0h3m1 0h1m4 0h4m2 0h2m1 0h1m2 0h2m2 0h2m1 0h7m-37 1h1m1 0h2m3 0h1m2 0h5m1 0h1m1 0h1m2 0h3m2 0h1m2 0h4m3 0h1m-37 1h2m2 0h1m1 0h1m1 0h2m2 0h1m3 0h3m3 0h2m1 0h6m1 0h3m-35 1h1m1 0h1m1 0h2m1 0h1m1 0h5m2 0h11m1 0h1m4 0h1m-34 1h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h4m2 0h2m4 0h3m1 0h4m1 0h2m-36 1h5m1 0h2m2 0h3m2 0h7m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m-37 1h1m3 0h4m1 0h4m3 0h1m4 0h1m2 0h2m2 0h3m1 0h1m1 0h2m-36 1h3m7 0h2m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m-34 1h1m1 0h2m2 0h4m1 0h3m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m5 0h2m-37 1h1m3 0h1m2 0h3m1 0h1m3 0h1m2 0h4m2 0h1m2 0h2m1 0h3m2 0h1m-36 1h1m2 0h1m2 0h1m1 0h6m1 0h1m1 0h1m1 0h1m2 0h1m1 0h12m-28 1h2m2 0h1m5 0h3m1 0h2m3 0h2m3 0h2m-34 1h7m2 0h1m3 0h1m1 0h2m1 0h1m3 0h1m5 0h1m1 0h1m1 0h1m1 0h3m-37 1h1m5 0h1m1 0h1m2 0h2m3 0h1m2 0h2m2 0h2m1 0h1m1 0h1m3 0h2m1 0h2m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m4 0h8m1 0h6m1 0h3m-37 1h1m1 0h3m1 0h1m1 0h6m1 0h3m3 0h1m2 0h4m1 0h2m1 0h1m1 0h2m-36 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1m2 0h2m4 0h1m2 0h1m-37 1h1m5 0h1m7 0h1m1 0h1m4 0h2m3 0h3m1 0h1m1 0h1m3 0h1m-37 1h7m1 0h4m1 0h2m2 0h1m6 0h3m5 0h5\"/><\/svg>\n"}, "all": [{"code": "BUTTERBEER", "name": "Arthur Weasley", "role": "Loves machines, plugs and trains", "killer": false, "play": "Cheerful, curious, fascinated by phones and plugs.", "line": "“But how does it actually work?”", "intro": "Arthur Weasley. He has spent years trying to put Lucius in prison. Lucius always walked free, and laughed at him for being poor. Arthur says he was with his wife all evening.", "story": "7:30 Lucius called your family a disgrace, and you grabbed him by the collar. Lupin pulled you off. 8:25 You sneaked off to the engine to see how it works. Wonderful machine. 9:00 You touched the wrong lever and the whole train stopped. You told everyone it hit a snowdrift.", "beats": ["**7:30** Lucius called your family a disgrace, and you grabbed him by the collar. Lupin pulled you off.", "**8:25** You sneaked off to the engine to see how it works. Wonderful machine.", "**9:00** You touched the wrong lever and the whole train stopped. You told everyone it hit a snowdrift."], "gossip": "Lucius recognised that big black dog on the platform. He smiled at it.", "r1": {"clues": ["You told everyone you were with Molly all evening, so nobody would ask about the engine."]}, "r2": {"found": "People are staring at the soot on your sleeves. If you admit you were in the engine, everyone will know you stranded the train. If you don’t, you look like a murderer. Change the subject: who was guarding those wands?"}, "r3": {"found": "You’ve been so worried about the train that you missed something. You left Molly at 8:25 and didn’t see her again until nine. And this morning her eyes were red. “Onions,” she said. She’s the best person you know. What you do with this is up to you."}, "secret": "You stopped the train."}, {"code": "PHOENIX", "name": "Harry Potter", "role": "The Boy Who Lived", "killer": false, "play": "Brave, stubborn, bad at lying.", "line": "“I didn’t do it. Honestly.”", "intro": "Harry Potter. Lucius has tried to destroy him since he was twelve years old. At eight o’clock tonight, Harry told him: “You’ll be sorry.” One hour later, Lucius was dead.", "story": "7:00 You smuggled Sirius onto the train as a dog. 8:00 Lucius stopped you: “Lovely dog, Potter. The Dementors will adore him.” You told him he’d be sorry. 8:45 Looking for Sirius, you saw Hermione hurry out of compartment 7 with papers. A moment later Lucius walked back in, alive. 8:55 Sirius came back out of breath and wouldn’t say where he’d been.", "beats": ["**7:00** You smuggled Sirius onto the train as a dog.", "**8:00** Lucius stopped you: “Lovely dog, Potter. The Dementors will adore him.” You told him he’d be sorry.", "**8:45** Looking for Sirius, you saw Hermione hurry out of compartment 7 with papers. A moment later Lucius walked back in, alive.", "**8:55** Sirius came back out of breath and wouldn’t say where he’d been."], "gossip": "Hermione came out of compartment 7 at 8:45.", "r1": {"clues": ["Lucius was alive at 8:45."]}, "r2": {"found": "You know that diary. Years ago Lucius slipped one just like it to Ginny Weasley, and it nearly killed her. You destroyed it. And on that same day you hid a sock inside it, and that’s how Dobby was freed. Who would give Lucius a diary like that? Ask Dobby. Ask Arthur."}, "r3": {"found": "You remember something Ginny told you on the platform. She’d found a strange black book in her trunk, and gave it to “a grown-up who’d know what to do”. She didn’t say who. Lupin? Moody? Snape? One of her parents? Ginny took a sleeping potion for her cold, and she won’t wake until morning."}, "secret": "You’re the one who smuggled Sirius Black onto the train."}, {"code": "PARCHMENT", "name": "Hermione Granger", "role": "Cleverest witch of her age", "killer": false, "play": "Clever, bossy, corrects everyone.", "line": "“Honestly, am I the only one thinking?”", "intro": "Hermione Granger. For years, Lucius said people like her don’t belong at Hogwarts. This term he tried to get her thrown out. And nobody on this train knows more spells than she does.", "story": "8:40 Lucius stepped out to argue with Narcissa. You slipped into compartment 7 and stole his papers. He was planning to make Dobby his slave again. 8:45 You ran out before he came back. On your way, you passed Moody, snoring right next to everybody’s wands.", "beats": ["**8:40** Lucius stepped out to argue with Narcissa. You slipped into compartment 7 and stole his papers. He was planning to make Dobby his slave again.", "**8:45** You ran out before he came back.", "On your way, you passed Moody, snoring right next to everybody’s wands."], "gossip": "Moody was fast asleep on duty.", "r1": {"clues": ["At 8:45 there was no present in that compartment. The killer brought it."]}, "r2": {"found": "You study the wrapping: today’s newspaper, folded with very neat corners, and no name on it. It was wrapped on this train, today. Narcissa, Snape and Arthur were all reading the paper this evening. People have also heard you were in compartment 7. Explain yourself before Harry has to."}, "r3": {"found": "You look closely at the red strand from the door. It has never been knitted. It’s smooth and straight, fresh off the ball. So it didn’t come from anyone’s jumper. It came from someone who carries wool around. Dobby knits his own socks. You knit too. Who else?"}, "secret": "You robbed Lucius fifteen minutes before he was found dead."}, {"code": "HIPPOGRIFF", "name": "Draco Malfoy", "role": "The dead man’s son", "killer": false, "play": "Smug on the outside, shaken underneath.", "line": "“My father will... never mind.”", "intro": "Draco Malfoy. The son. At a quarter to eight, the whole carriage heard him scream at his father: “I hate you!” Just over an hour later, his father was dead.", "story": "7:45 Father told you that after Christmas you’d serve a very dangerous man. You said no. He threw his cane at the wall. 8:50 You went to say sorry. Through the door you heard Father laugh and say, “Prove it.” Somebody was in there with him. You walked away. 8:58 You came back. The door was locked and nobody answered.", "beats": ["**7:45** Father told you that after Christmas you’d serve a very dangerous man. You said no. He threw his cane at the wall.", "**8:50** You went to say sorry. Through the door you heard Father laugh and say, “Prove it.” Somebody was in there with him. You walked away.", "**8:58** You came back. The door was locked and nobody answered."], "gossip": "Arthur Weasley grabbed Father by the collar at 7:30.", "r1": {"clues": ["At 8:50 he was alive, laughing, and not alone."]}, "r2": {"found": "You remember the other voice. It was very quiet, and it said: “Not again, Lucius.” You couldn’t tell if it was a man or a woman. But whoever it was called him Lucius. Not Malfoy, not sir. Who in this room calls him Lucius?"}, "r3": {"found": "You remember the last thing the quiet voice said before you walked away: “You will never touch another child.” Another? You’re his only child. Did they mean you? Mother and Snape would both do anything to keep you safe."}, "secret": "You were outside his door when he died, and you’ve told nobody."}, {"code": "SHERBET", "name": "Narcissa Malfoy", "role": "The widow", "killer": false, "play": "Elegant, icy, never raises her voice.", "line": "“I don’t discuss family matters.”", "intro": "Narcissa Malfoy. The widow. With Lucius dead, his house, his gold and his name all belong to her. And she hasn’t shed a single tear.", "story": "8:15 You packed. You were leaving Lucius tonight and taking Draco. 8:30 You made Snape promise to protect Draco, whatever happens. 8:40 In the corridor you told Lucius you were leaving. He laughed at you. 8:55 You walked back to your compartment alone.", "beats": ["**8:15** You packed. You were leaving Lucius tonight and taking Draco.", "**8:30** You made Snape promise to protect Draco, whatever happens.", "**8:40** In the corridor you told Lucius you were leaving. He laughed at you.", "**8:55** You walked back to your compartment alone."], "gossip": "Lupin was shouting at Lucius around 8:30. He looked half wild.", "r1": {"clues": ["You had tea at the trolley at 8:20, so you stood right beside the spare key."]}, "r2": {"found": "Everyone wants to know why you aren’t crying. Give them something else to think about. The cane is missing, and Lucius’s own wand is hidden inside it. Whoever has that cane was in the room with him. Ask Dobby what he’s hiding."}, "r3": {"found": "At 8:55 you passed someone in the corridor, carrying a tray and humming a Christmas song. The lamps were low, and you didn’t look at their face. You assumed it was the Trolley Witch. Ask her where she was."}, "secret": "You were leaving him. Twenty minutes later he was dead, and everything is yours."}, {"code": "TREACLE", "name": "Molly Weasley", "role": "Everybody’s favourite mum", "killer": true, "play": "Warm, fussing, feeds everyone, straightens people’s collars.", "line": "“You look thin, dear. Eat something.”", "intro": "Molly Weasley. Lucius has insulted her family for years. On the platform tonight, she told him: “One day, somebody will wipe that smile off your face.” Well, somebody did.", "story": "Years ago Lucius slipped Tom Riddle’s cursed diary to your daughter Ginny. She nearly died. This morning Ginny found a new black diary in her trunk and gave it to you. He was doing it again. 8:20 While helping at the busy trolley, you took the spare key to compartment 7. 8:35 Moody was asleep beside the wands. You took the first one you touched. 8:50 You gave Lucius the diary back, wrapped like a present. He laughed: “Prove it.” You cast the curse, locked the door and put the key back.", "beats": ["**Years ago** Lucius slipped Tom Riddle’s cursed diary to your daughter Ginny. She nearly died.", "**This morning** Ginny found a new black diary in her trunk and gave it to you. He was doing it again.", "**8:20** While helping at the busy trolley, you took the spare key to compartment 7.", "**8:35** Moody was asleep beside the wands. You took the first one you touched.", "**8:50** You gave Lucius the diary back, wrapped like a present. He laughed: “Prove it.” You cast the curse, locked the door and put the key back."], "gossip": "Narcissa and Snape were whispering behind a closed door at 8:30.", "r1": {"clues": ["Your cover: “I was knitting with Arthur in our compartment all evening.” Arthur is telling everyone the same, but he’s hiding something of his own. If someone saw you out: “I popped out to hand round mince pies, dear.”"]}, "r2": {"found": "The diary is out, and Harry will recognise it. Stay warm and keep feeding people. Push Snape (his wand) and Dobby (locked doors mean nothing to him). If red wool comes up: “Half this train is wearing my jumpers, dear.” If someone suspects Arthur, defend him, but don’t mention where he was."}, "r3": {"found": "The letter is nearly your whole motive, so make it about somebody else: “Poor Draco. What was his father planning?” That puts Narcissa and Snape in trouble. If a tray or a mince pie comes up, look at the Trolley Witch. Before the vote, tell at least two people you saw her near compartment 7. You win if fewer than half the room votes for you."}, "truth": "Years ago Lucius slipped Tom Riddle’s cursed diary to your daughter Ginny. She nearly died. This morning Ginny found a new black diary in her trunk and gave it to you. He was doing it again. 8:20 While helping at the busy trolley, you took the spare key to compartment 7. 8:35 Moody was asleep beside the wands. You took the first one you touched. 8:50 You gave Lucius the diary back, wrapped like a present. He laughed: “Prove it.” You cast the curse, locked the door and put the key back."}, {"code": "LANTERN", "name": "Professor Snape", "role": "Potions master", "killer": false, "play": "Cold, slow, sarcastic.", "line": "“Obviously.”", "intro": "Professor Snape. Last week, Lucius told the school to sack him. Snape’s answer, in front of all the teachers, was: “You will regret that.”", "story": "7:00 You were the last to hand your wand to Moody. You didn’t like it. 8:30 Narcissa made you promise to protect Draco from anyone. Even his father. 8:50 You went for a walk towards the front of the train to think.", "beats": ["**7:00** You were the last to hand your wand to Moody. You didn’t like it.", "**8:30** Narcissa made you promise to protect Draco from anyone. Even his father.", "**8:50** You went for a walk towards the front of the train to think."], "gossip": "Potter’s “dog” is not a dog.", "r1": {"clues": ["Lucius was planning something unpleasant for the new year. He bragged about “a little gift”."]}, "r2": {"found": "It was your wand. But if you had killed him, would you be stupid enough to leave it on the floor? Someone took it from the umbrella stand. Make Moody admit, out loud, what he was doing between 8:30 and 8:55."}, "r3": {"found": "On your walk at 8:50 you saw Arthur Weasley at the front of the train, covered in soot, stroking a lever. So he didn’t kill Lucius. But he swore he was knitting with his wife all evening. If he lied about that, what else is he hiding?"}, "secret": "You promised to protect Draco from Lucius, twenty minutes before Lucius died."}, {"code": "HOWLER", "name": "Dobby", "role": "A free elf", "killer": false, "play": "Excitable, loyal, talks about himself by name.", "line": "“Dobby is a free elf!”", "intro": "Dobby. For years he was Lucius’s slave, and Lucius beat him every day. The door was locked. But since when has a locked door stopped a house-elf?", "story": "8:55 Dobby popped into compartment 7 to find the papers that would make him a slave again. Bad master was already dead. Dobby was very frightened. Dobby took the snake cane, so it can never hit anybody again, and popped out. It’s hidden under a seat.", "beats": ["**8:55** Dobby popped into compartment 7 to find the papers that would make him a slave again.", "Bad master was already dead. Dobby was very frightened.", "Dobby took the snake cane, so it can never hit anybody again, and popped out. It’s hidden under a seat."], "gossip": "Mistress Narcissa’s bags are packed. All six of them.", "r1": {"clues": ["By 8:55 Lucius was dead and the door was already locked."]}, "r2": {"found": "Everybody says only an elf could kill inside a locked room. But an elf wouldn’t need to lock the door! Somebody locked it from outside, with a key. Dobby must tell them how he knows, and that means telling them he was there."}, "r3": {"found": "Dobby remembers something else in the room. On the little table was a plate with one mince pie, and it was still warm. Bad master hated sweet things. Somebody carried it in with them."}, "secret": "You were inside the locked room with the body, and you have the missing cane."}, {"code": "MARAUDER", "name": "Sirius Black", "role": "Escaped prisoner, part-time dog", "killer": false, "play": "Charming, reckless, a little dangerous.", "line": "“I’ve done my waiting.”", "intro": "Sirius Black. The most wanted man in the country, found hiding on this train after the murder. Years ago, Lucius helped keep him locked up in Azkaban. He had twelve long years to plan his revenge.", "story": "7:15 Lucius patted your head and whispered: “The Dementors are meeting this train in London.” 8:35 As a dog, you hid under a seat near Moody’s corner. 8:50 You went to scare Lucius into keeping quiet. Then you heard footsteps coming down the corridor, lost your nerve and ran back to Harry.", "beats": ["**7:15** Lucius patted your head and whispered: “The Dementors are meeting this train in London.”", "**8:35** As a dog, you hid under a seat near Moody’s corner.", "**8:50** You went to scare Lucius into keeping quiet. Then you heard footsteps coming down the corridor, lost your nerve and ran back to Harry."], "gossip": "Moody drinks from a flask every hour and won’t say what’s in it.", "r1": {"clues": ["Lucius had to be stopped tonight. That’s exactly how it looks, too."]}, "r2": {"found": "You turned into a dog again and sniffed around compartment 7. You smelled salt. Somebody stood in that room and cried. Not Lucius: his face was dry. Draco’s eyes are red. So are Dobby’s. And why is Narcissa so sure to tell everyone she hasn’t cried?"}, "r3": {"found": "You remember lying under that seat at 8:35. Somebody tiptoed up to Moody, picked something out of the umbrella stand, and whispered: “Sorry, dear.” You only saw a pair of sensible brown shoes. Who in here calls people “dear”?"}, "secret": "If Lucius had reached London alive, you’d have gone back to Azkaban."}, {"code": "HONEYDUKES", "name": "Professor Lupin", "role": "Kind teacher, werewolf", "killer": false, "play": "Gentle, tired, offers people chocolate.", "line": "“Eat this. It helps.”", "intro": "Professor Lupin. Lucius told the whole country he was a werewolf. Lupin lost his job, his home and his good name in a single day. He has never forgiven it.", "story": "7:10 Molly gave you an early Christmas present, one of her red jumpers. You haven’t opened it yet. 7:30 You pulled Arthur off Lucius. 8:30 You found out Lucius had poured away the potion that keeps you safe at full moon. Full moon is tomorrow. You shouted things you shouldn’t have.", "beats": ["**7:10** Molly gave you an early Christmas present, one of her red jumpers. You haven’t opened it yet.", "**7:30** You pulled Arthur off Lucius.", "**8:30** You found out Lucius had poured away the potion that keeps you safe at full moon. Full moon is tomorrow. You shouted things you shouldn’t have."], "gossip": "Draco was pale and shaking when you saw him just before nine.", "r1": {"clues": ["Arthur’s sleeves were black with soot at nine o’clock. From knitting?"]}, "r2": {"found": "Moody is about to line up everyone who has a red jumper. Yours is still wrapped, with the string on. Show it. Then ask the question nobody is asking: why would anyone bring a present to a man they were about to kill?"}, "r3": {"found": "You’ve been thinking about that diary. Nobody was giving Lucius a present. Somebody was giving it back. He had sent it to a child, the way he did once before, and someone who loves that child found out. So who here loves a child enough to kill for them?"}, "secret": "Your potion is gone, and you wanted to hurt him."}, {"code": "PLATFORM", "name": "The Trolley Witch", "role": "Sweets seller, keeper of the spare key", "killer": false, "play": "Cheery, nosy, offers everyone sweets.", "line": "“Anything from the trolley, dears?”", "intro": "The Trolley Witch. The door was locked, and she has the only spare key. She was the first to reach the body. Or was she also the last to see him alive?", "story": "7:20 Lucius told you he was having you replaced in January. After all these years. 8:20 The trolley was mobbed. Narcissa wanted tea, Lupin wanted chocolate, Hermione wanted a quill, and Molly was helping you serve. 8:30 You sat down for five minutes and slept until nearly nine. Nobody was watching the trolley. 9:05 You opened compartment 7 with the spare key.", "beats": ["**7:20** Lucius told you he was having you replaced in January. After all these years.", "**8:20** The trolley was mobbed. Narcissa wanted tea, Lupin wanted chocolate, Hermione wanted a quill, and Molly was helping you serve.", "**8:30** You sat down for five minutes and slept until nearly nine. Nobody was watching the trolley.", "**9:05** You opened compartment 7 with the spare key."], "gossip": "You saw Dobby running past with something long hidden under his clothes.", "r1": {"clues": ["There are two keys to compartment 7. One was in Lucius’s pocket. The other hangs on your trolley."]}, "r2": {"found": "The spare key is on the wrong hook. Somebody borrowed it and put it back. Four people were at your trolley at 8:20: Narcissa, Lupin, Hermione and Molly. But the trolley stood alone until nearly nine, so it could have been anyone. To tell them that, you must admit you were asleep."}, "r3": {"found": "You’ve counted your stock twice: chocolate frogs, pumpkin pasties, mince pies. Nothing is missing. So if there was food in compartment 7, it didn’t come from your trolley. And everybody seems to think you were walking about at 8:55, when you were asleep in your chair."}, "secret": "You were asleep, and Lucius was about to sack you."}, {"code": "GOBLET", "name": "Mad-Eye Moody", "role": "Dark wizard catcher", "killer": false, "play": "Gruff, suspicious, stares at people.", "line": "“Constant vigilance!”", "intro": "Mad-Eye Moody. He has hunted men like Lucius all his life, and Lucius is the one who got away. Tonight, Moody was guarding every wand on this train. One of them was found beside the body.", "story": "7:00 You collected every wand on board and put them in an umbrella stand beside your seat. 8:30 You nodded off. Only for a moment. 8:55 You woke up and one wand was missing. You kept quiet.", "beats": ["**7:00** You collected every wand on board and put them in an umbrella stand beside your seat.", "**8:30** You nodded off. Only for a moment.", "**8:55** You woke up and one wand was missing. You kept quiet."], "gossip": "Snape argued for ages before he’d hand over his wand.", "r1": {"clues": ["Nobody could do magic tonight without taking a wand from your stand first. Except a house-elf."]}, "r2": {"found": "Your magical eye spots something caught in the door of compartment 7: a strand of red wool. Three people on this train were given red jumpers for Christmas: Harry, Hermione and Lupin. Line them up and check their sleeves."}, "r3": {"found": "You never nod off on duty. Then you remember: around 8:25 somebody brought you hot milk and tucked a blanket round your knees. You were too sleepy to see who, but it was someone kind. Lupin? The Trolley Witch? Molly? And before anyone asks: it’s peppermint tea in the flask."}, "secret": "You slept while the killer took a wand from right beside you."}, {"code": "TREVOR", "name": "Neville Longbottom", "role": "Plant lover, toad owner", "killer": false, "play": "Shy, clumsy, nervous, but brave when it counts. Always looking for his toad.", "line": "“Has anyone seen a toad?”", "intro": "Neville Longbottom. Lucius’s friends destroyed Neville’s family. On the platform tonight, Lucius asked him how his parents were. And laughed. Neville said: “You’ll pay for that one day.”", "gossip": "Narcissa and Lucius were arguing outside compartment 7 at 8:40.", "secret": "You were hiding right outside compartment 7, twenty minutes before the body was found.", "beats": ["**8:10** Your toad, Trevor, escaped. You’ve been crawling round the train looking for him ever since.", "**8:40** From under a seat near compartment 7, you heard Narcissa tell Lucius: “I’m leaving you tonight.” He laughed.", "**8:45** You gave up and went to look at the other end of the train."], "r1": {"clues": ["You heard Narcissa say it: “I’m leaving you tonight.” She hasn’t told anyone."]}, "r2": {"found": "Good news: Trevor has been found. Bad news: he was sitting in compartment 7, right next to the body. Now everyone wants to know what your toad was doing in a locked room."}, "r3": {"found": "You’ve worked it out. Trevor must have hopped in while the door was open. Lucius opened it himself, for somebody he wasn’t afraid of. He’d never have let in anyone he thought was dangerous. So who here looks harmless?"}, "reveal": "Neville was only looking for his toad.", "story": "8:10 Your toad, Trevor, escaped. You’ve been crawling round the train looking for him ever since. 8:40 From under a seat near compartment 7, you heard Narcissa tell Lucius: “I’m leaving you tonight.” He laughed. 8:45 You gave up and went to look at the other end of the train."}, {"code": "NARGLE", "name": "Luna Lovegood", "role": "Dreamy and odd", "killer": false, "play": "Calm, dreamy, says strange things very seriously.", "line": "“The snow is full of secrets tonight.”", "intro": "Luna Lovegood. Last month Lucius had her father’s magazine burned and her father arrested. At dinner tonight, Luna told him, very calmly: “You won’t be cruel for much longer.”", "gossip": "Hermione has a bundle of papers in her bag, and she jumps every time someone looks at it.", "secret": "You wrote LIAR in the frost on Lucius’s window.", "beats": ["**8:10** You walked past compartment 7. Lucius was writing a letter and smiling to himself.", "**8:15** You wrote LIAR in the frost on his corridor window. He didn’t notice.", "**8:30** You hung mistletoe over the doors, to keep the Nargles out."], "r1": {"clues": ["Lucius was writing a letter at 8:10, and he looked very pleased with it."]}, "r2": {"found": "Somebody has noticed the word LIAR written on Lucius’s window, and the finger marks are just your size. You could say it was Nargles. But Nargles can’t spell."}, "r3": {"found": "That must be the letter you saw him writing. You remember what he was muttering as he wrote: “This time, nobody will stop it.” This time? So he had tried it before."}, "reveal": "Luna only wrote on his window.", "story": "8:10 You walked past compartment 7. Lucius was writing a letter and smiling to himself. 8:15 You wrote LIAR in the frost on his corridor window. He didn’t notice. 8:30 You hung mistletoe over the doors, to keep the Nargles out."}]};
+const S=(s)=>String(s).toUpperCase().replace(/[^A-Z]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPELLS={LUMOS:2,ALOHOMORA:3};const TOPIC='express-5d81c0e27ab94f3c6610';const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];let clients=[];const VOTESPELL='HOMENUMREVELIO',VOTE_MS=60000;
+const ROUNDNAME=['',DATA.r1name,'Round 2: Lumos','Round 3: Alohomora','The reveal'];
+
+
+let N=12,C=[],ALL={};
+const NMIN=8,NMAX=14;
+function castFor(n){const gone=DATA.drop.slice(0,Math.max(0,12-n)),add=DATA.extra.slice(0,Math.max(0,n-12));
+const out=DATA.all.filter(c=>DATA.extra.includes(c.code)?add.includes(c.code):!gone.includes(c.code)).map(c=>JSON.parse(JSON.stringify(c)));
+const by=Object.fromEntries(out.map(c=>[c.code,c]));
+DATA.patch.forEach(([g,w,a,b])=>{if(!gone.includes(g)||!by[w])return;const f=o=>typeof o==='string'?o.split(a).join(b):Array.isArray(o)?o.map(f):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)])):o;Object.assign(by[w],f(by[w]));});
+gone.forEach(g=>{const from=DATA.all.find(c=>c.code===g).name;(DATA.tips[g]||[]).forEach(([to,text,img],i)=>{if(by[to]){(by[to].tips=by[to].tips||{});(by[to].tips[i+1]=by[to].tips[i+1]||[]).push({from,text,img});}});});
+return out;}
+function setCast(n){N=Math.min(NMAX,Math.max(NMIN,Number(n)||12));C=castFor(N);ALL=Object.fromEntries(C.map(c=>[c.code,c]));}
+function urlN(){const n=Number(new URLSearchParams(location.search).get('n'));return n>=NMIN&&n<=NMAX?n:0;}
+function initCast(){const u=urlN();
+if(st.code===HOST){setCast(st.hostN||u||12);return;}
+if(u&&st.urlN!==u){if(st.urlN&&st.code)st.code='';st.urlN=u;st.liveN=0;save();}
+setCast(st.liveN||u||12);
+if(st.code&&!ALL[st.code]&&DATA.all.some(c=>c.code===st.code)){const need=[8,9,10,11,12,13,14].find(n=>castFor(n).some(c=>c.code===st.code)&&n>N);if(need)setCast(need);}}
+function sendCast(){if(st.code===HOST&&st.hostN)send({t:'cast',n:st.hostN});}
+function onCast(o){const n=Number(o.n);if(st.code===HOST||!(n>=NMIN&&n<=NMAX)||n===N)return;
+if(st.code&&!castFor(n).some(c=>c.code===st.code))return;
+st.liveN=n;save();setCast(n);if(!st.code||(st.round<4&&!document.querySelector('.sheet')&&!(document.activeElement&&document.activeElement.tagName==='TEXTAREA')&&!(document.activeElement&&document.activeElement.id==='codeIn')&&(st.seen||!st.code)))render();}
+const goneNames=()=>DATA.drop.slice(0,Math.max(0,12-N)).map(k=>DATA.all.find(c=>c.code===k).name);
+const joinN=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function tipHTML(c,n){return ((c.tips||{})[n]||[]).map(t=>'<div class="tip"><b>'+esc(t.from)+' told you before leaving:</b><br>“'+esc(t.text.replace(/[“”]/g,'"')).replace(/&quot;(.*?)&quot;/g,'‘$1’')+'”'+(t.img&&typeof PHOTO!=='undefined'?PHOTO[t.img]:'')+'</div>').join('');}
+const guestLink=()=>DATA.url+'?n='+N;
+function bindCast(){document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');
+if(b){const n=Number(b.dataset.n);st.hostN=n;const started=st.hostStarted;if(!started){st.hostVoteEnd=0;st.hostVoteId='';st.ballots={};st.t={};}save();setCast(n);render();sendCast();const g=document.getElementById('share');if(g)g.scrollIntoView({behavior:'smooth',block:'start'});return;}
+if(e.target.id==='copyL'){const t=guestLink(),ok=()=>{e.target.textContent='Copied!';setTimeout(()=>{e.target.textContent='Copy link';},1500);};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const i=document.getElementById('glink');const r=document.createRange();r.selectNodeContents(i);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');ok();});}
+if(e.target.id==='newGame'){st.hostN=0;st.hostVoteEnd=0;st.hostVoteId='';st.ballots={};st.t={};save();render();window.scrollTo(0,0);}});}
+const HOST='LEMONDROP';const VICTIM=DATA.victim;
+
+let st={code:'',round:1};
+try{const raw=localStorage.getItem('express-mm');if(raw)st=Object.assign(st,JSON.parse(raw))}catch(e){}
+if(st.code&&st.seen===undefined)st.seen=true;
+const save=()=>{try{localStorage.setItem('express-mm',JSON.stringify(st))}catch(e){}};
+const app=document.getElementById('app');
+
+function list(a){return '<ul class="c">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+
+
+const PHOTO={
+blur:'<svg viewBox="0 0 320 220" role="img" aria-label="A blurry photo of a hand with a glinting ring reaching over a silver goblet in the dark" style="width:100%;border-radius:10px;margin-top:8px"><defs><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="320" height="220" fill="#16121e"/><g filter="url(#bl)"><ellipse cx="160" cy="200" rx="160" ry="40" fill="#2a2233"/><path d="M135 120h50l-8 50h-34z" fill="#9aa0ad"/><rect x="152" y="170" width="16" height="22" fill="#8a909c"/><path d="M40 40 C120 50 160 70 175 100 L150 112 C130 85 90 80 20 80z" fill="#4a3560"/><ellipse cx="170" cy="105" rx="22" ry="12" fill="#c9a98c"/><circle cx="178" cy="112" r="6" fill="#d9ad45"/></g><text x="12" y="210" font-size="11" fill="#8f86a0" font-family="serif">Rita\'s photo, 10:00 pm</text></svg>',
+clear:'<svg viewBox="0 0 320 220" role="img" aria-label="A clearer photo of a purple-ish sleeve and a hand with an open gold ring over a silver goblet" style="width:100%;border-radius:10px;margin-top:8px"><rect width="320" height="220" fill="#1d1826"/><ellipse cx="160" cy="205" rx="170" ry="40" fill="#2c2536"/><path d="M135 120h50l-8 50h-34z" fill="#c7ccd6" stroke="#8a909c"/><rect x="152" y="170" width="16" height="22" fill="#b8bdc8"/><path d="M40 40 C120 50 160 70 175 100 L150 112 C130 85 90 80 20 80z" fill="#9474b8"/><ellipse cx="170" cy="105" rx="22" ry="12" fill="#e8c9ad"/><circle cx="178" cy="112" r="7" fill="#e8b84a" stroke="#9c7420" stroke-width="2"/><path d="M178 105 l10 -9 l4 4 z" fill="#f3cf6a"/><circle cx="160" cy="138" r="3" fill="#6b4fa0" opacity=".8"/><text x="12" y="210" font-size="11" fill="#b9aed0" font-family="serif">After a Clarifying Charm</text></svg>'
+};
+const revealHTML=()=>DATA.reveal+C.filter(c=>c.reveal).map(c=>'<p>'+esc(c.reveal)+'</p>').join('');
+
+function renderHost(){
+const card=(t,b)=>'<section class="card"><h2>'+t+'</h2>'+b+'</section>';
+let html='<section class="card"><span class="seal">★</span><h2>How many people are playing?</h2><p class="meta">Count everyone except you, then tap the number. You\'ll get the link and codes for exactly that group.</p><div class="nums">'+[8,9,10,11,12,13,14].map(n=>'<button type="button" data-n="'+n+'" class="'+(st.hostN===n?'':'ghost')+'" aria-pressed="'+(st.hostN===n)+'">'+n+'</button>').join('')+'</div>'+(st.hostN?'<p class="meta">Someone arrived late? Tap a bigger number. Nobody\'s character changes, and you get one more code.</p>':'')+'</section>';
+if(!st.hostN)return html+'<p class="foot"><button class="ghost" id="swap" type="button">Leave host panel</button></p>';
+const L=guestLink(),gone=goneNames();
+html+='<section class="card" id="share"><h2>Link for '+N+' people</h2><p>Share this link, or let everyone scan the code.</p><p class="glink" id="glink">'+esc(L)+'</p><div class="row"><button type="button" id="copyL">Copy link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('You\'ve been summoned. Open this and type your secret code: '+L)+'">Send on WhatsApp</a></div><div class="qr" aria-label="QR code for the guest link">'+DATA.qr[N]+'</div></section>';
+html+=card('Codes for your '+N+' guests','<div class="codes">'+C.map(c=>'<span>'+esc(c.name)+(c.killer?' (killer)':'')+'</span><b>'+esc(c.code)+'</b>').join('')+'</div><p class="meta">Give '+esc(DATA.short)+' (the killer) to someone confident who is staying until the end. If a guest leaves early, someone else can open their character with the same code.</p>');
+const pr=C.filter(c=>DATA.props[c.code]).map(c=>DATA.props[c.code]);
+if(pr.length)html+=card('Props',list(pr));
+html+=card('Round timer','<div class="row"><span class="timer" id="tm">20:00</span><button type="button" id="t20">20 min</button><button type="button" id="t25" class="ghost">15 min</button><button type="button" id="tStop" class="ghost">Stop</button></div>');
+html+='<section class="card"><h2>Your script</h2><p class="meta">'+esc(DATA.narrator)+'</p>';
+html+='<details open><summary>'+esc(DATA.r1name)+'</summary><p><b>1. Read the story out loud.</b> Guests don\'t have it on their phones.</p><div class="howler open">'+DATA.opening.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+if(gone.length)html+='<p><b>Then say:</b> <i>"'+esc(joinN(gone))+' '+(gone.length===1?esc(DATA.gone.replace(/^have/,'has').replace('They have','They\'ve')):esc(DATA.gone))+'."</i> (They aren\'t playing. Their clues have gone to other guests.)</p>';
+html+='<p><b>2. Introduce every suspect.</b> Say each name, wait for them to stand and wave, then read:</p><ol class="c">'+C.map(c=>'<li><b>'+esc(c.name)+'.</b> '+esc(c.intro.startsWith(c.name+'. ')?c.intro.slice(c.name.length+2):c.intro)+'</li>').join('')+'</ol><p><b>3. Finish with:</b> <i>'+esc(DATA.finish.replace('Twelve',WORD[N]))+'</i></p><p>Run 15 to 20 minutes, then drop the next clue.</p></details>';
+html+='<details><summary>Round 2: say the spell LUMOS</summary>'+DATA.r2+'</details><details><summary>Round 3: say the spell ALOHOMORA</summary>'+DATA.r3+'</details>';
+html+='<details><summary>Accusations (10 min)</summary><p><i>"Time to accuse. Everyone gets 30 seconds to make their case."</i></p></details></section>';
+html+='<section class="card"><h2>Final vote</h2><p>When everyone has made their case, press the button and say: <i>"Homenum Revelio! One minute. Choose your killer."</i> Every phone switches to the voting screen. (If a phone doesn\'t switch, that guest types HOMENUM REVELIO.) When the minute is up, every phone reveals the murderer.</p><button type="button" id="hVote">'+(st.hostVoteEnd?'Restart the 1-minute vote':'Start the 1-minute vote')+'</button><div class="timer" id="hvcd" style="font-size:56px;text-align:center;margin-top:10px">'+(st.hostVoteEnd?'':'1:00')+'</div><p id="hvmsg" class="meta"></p><div id="phones"></div><div id="hvtally"></div><p class="meta" id="live">'+liveTxt()+'</p><p>Then ask for hands: who voted for '+esc(DATA.killer)+'? They win. If fewer than half did, '+esc(DATA.short)+' escapes and wins.</p></section>';
+html+=card('The truth (spoilers)','<details><summary>What the phones reveal</summary>'+revealHTML()+'</details><details><summary>The real timeline</summary>'+list(DATA.timeline)+'</details>');
+html+=card('All characters',C.map(c=>'<details><summary>'+esc(c.name)+(c.killer?' (killer)':'')+'</summary><p><b>Their story:</b> '+esc(c.story)+'</p><p><b>Secret:</b> '+esc(c.killer?c.truth:c.secret)+'</p></details>').join(''));
+html+='<section class="card"><h2>Count votes by hand</h2>'+C.map(c=>tally('v_'+c.code,c.name,1)).join('')+'<button type="button" class="ghost" id="resetT" style="margin-top:12px">Reset counters</button></section>';
+html+='<p class="foot"><button class="ghost" id="newGame" type="button">Start again with a new group</button><br><br><button class="ghost" id="swap" type="button">Leave host panel</button></p>';
+return html;
+}
+function tally(id,label,step){const v=(st.t||{})[id]||0;return '<div class="tally"><span>'+esc(label)+'</span><button type="button" data-t="'+id+'" data-s="-'+step+'" aria-label="Minus '+step+' for '+esc(label)+'">−</button><span class="n" id="'+id+'">'+v+'</span><button type="button" data-t="'+id+'" data-s="'+step+'" aria-label="Plus '+step+' for '+esc(label)+'">+</button></div>'}
+
+let tmr=null,left=0;
+function tick(){const el=document.getElementById('tm');if(!el)return;const m=Math.floor(left/60),s=left%60;el.textContent=m+':'+String(s).padStart(2,'0');if(left<=0){clearInterval(tmr);tmr=null;el.textContent='Time!';}left--;}
+function startT(min){if(tmr)clearInterval(tmr);left=min*60;tick();tmr=setInterval(tick,1000);}
+
+let vt=null;
+function fmt(ms){const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function voteTick(){if(vt){clearInterval(vt);vt=null;}
+const ch=st.code!==HOST&&st.voteEnd&&st.round<4, ho=st.code===HOST&&st.hostVoteEnd;
+if(!ch&&!ho)return;
+const step=()=>{const end=ch?st.voteEnd:st.hostVoteEnd,left=end-Date.now(),el=document.getElementById(ch?'vcd':'hvcd');
+if(el)el.textContent=left>0?fmt(left):(ch?'0:00':'Time\'s up!');if(ch){const arc=document.getElementById('arc'),rg=document.getElementById('ring');if(arc){const L=2*Math.PI*64;arc.setAttribute('stroke-dashoffset',String(L*(1-Math.max(0,left)/VOTE_MS)));}if(rg&&left<=10000&&left>0){if(!rg.classList.contains('hurry'))rg.classList.add('hurry');const sec=Math.ceil(left/1000);if(sec!==voteTick.ls){voteTick.ls=sec;buzz(30);}}}
+if(left<=0){clearInterval(vt);vt=null;if(ch){st.round=4;st.revealSeen=false;save();render();window.scrollTo(0,0);}else{const m=document.getElementById('hvmsg');if(m)m.textContent=verdict();}}};
+step();vt=setInterval(step,500);}
+let liveOK=null;
+function liveTxt(){return liveOK===true?'● Connected to the phones':liveOK===false?'○ Not connected to the phones right now':'Connecting to the phones…';}
+function send(o){const live=clients.filter(c=>c.connected);if(!live.length)return Promise.resolve(false);const topic=TOPIC+'/'+o.t,body=JSON.stringify(o);live.forEach(c=>c.publish(topic,body,{qos:1,retain:o.t==='vote'}));return Promise.resolve(true);}
+function tallyHTML(){const b=st.ballots||{},vs=Object.values(b),n=vs.length;if(!st.hostVoteEnd)return '';
+const cnt={};vs.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+return '<p><b>'+n+' vote'+(n===1?'':'s')+' in.</b></p>'+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="tally"><span>'+esc(ALL[k]?ALL[k].name:k)+'</span><span></span><span class="n">'+v+'</span><span></span></div>').join('');}
+function verdict(){const vs=Object.values(st.ballots||{}),k=C.find(x=>x.killer),hit=vs.filter(v=>v===k.code).length;
+if(!vs.length)return 'Every phone is showing the truth now. No votes reached you, so count hands: who voted for '+k.name+'? The killer escapes if fewer than half did.';
+return 'Every phone is showing the truth now. '+hit+' of '+vs.length+' voted for '+k.name+'. '+(hit*2>=vs.length?'The killer is caught!':'The killer escapes!');}
+function onRelay(o,time){
+if(!o||typeof o!=='object')return;
+if(o.t==='cast'){onCast(o);return;}
+if(o.t==='vote'&&typeof o.id==='string'){const ms=Math.min(Number(o.ms)||VOTE_MS,180000),end=time?Math.min(Number(o.end)||0,Date.now()+ms):Date.now()+ms;
+if(st.code&&st.code!==HOST&&ALL[st.code]&&st.voteId!==o.id&&end>Date.now()){st.voteId=o.id;st.voteEnd=end;st.vote=null;st.revealSeen=false;buzz([60,40,60]);if(st.round<3||st.round>=4)st.round=3;save();render();window.scrollTo(0,0);}}
+if(o.t==='here'&&st.code===HOST&&ALL[o.code]){seenAt[o.code]={t:Date.now(),voted:!!o.voted};const e=document.getElementById('phones');if(e)e.innerHTML=phonesHTML();}
+if(o.t==='ballot'&&st.code===HOST&&o.vid===st.hostVoteId&&ALL[o.voter]&&ALL[o.vote]){st.ballots=st.ballots||{};st.ballots[o.voter]=o.vote;seenAt[o.voter]={t:Date.now(),voted:true};save();const el=document.getElementById('hvtally');if(el)el.innerHTML=tallyHTML();}
+}
+function setLive(){liveOK=clients.some(c=>c.connected);const l=document.getElementById('live');if(l)l.textContent=liveTxt();const d=document.getElementById('ldot');if(d){d.classList.toggle('on',!!liveOK);d.title=liveOK?'Connected to the host':'Not connected';}}
+const seenAt={};
+function hello(){if(st.code&&st.code!==HOST&&ALL[st.code])send({t:'here',code:st.code,round:st.round,voted:!!(st.voteEnd&&st.vote)});}
+setInterval(hello,10000);setInterval(sendCast,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){clients.forEach(c=>{if(!c.connected)try{c.reconnect()}catch(e){}});setTimeout(hello,1500);}});
+function phonesHTML(){const now=Date.now();const on=C.filter(c=>seenAt[c.code]&&now-seenAt[c.code].t<30000);return '<p><b>'+on.length+' of '+C.length+' phones connected</b></p><div class="phones">'+C.map(c=>{const s=seenAt[c.code],ok=s&&now-s.t<30000;return '<span class="'+(ok?(s.voted&&st.hostVoteEnd?'voted':'on'):'')+'">'+esc(c.name.replace(/^(Professor|Madam|The) /,'').split(' ')[0])+'</span>';}).join('')+'</div>';}
+setInterval(()=>{const e=document.getElementById('phones');if(e)e.innerHTML=phonesHTML();},3000);
+function connect(){if(!window.mqtt){liveOK=false;setLive();return;}
+BROKERS.forEach(u=>{try{const c=mqtt.connect(u,{reconnectPeriod:3000,connectTimeout:8000,clean:true});clients.push(c);
+c.on('connect',()=>{c.subscribe([TOPIC+'/vote',TOPIC+'/ballot',TOPIC+'/here',TOPIC+'/cast'],{qos:1});setLive();hello();sendCast();});
+c.on('close',setLive);c.on('offline',setLive);c.on('error',()=>{});
+c.on('message',(tp,m,pk)=>{try{onRelay(JSON.parse(m.toString()),pk&&pk.retain);}catch(x){}});}catch(x){}});
+setLive();}
+const START0=app.innerHTML;const WORD=['','','','','','','','','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen'];
+const HUES=[352,28,45,140,175,205,230,265,290,320,10,95,60,120];
+function hue(c){return HUES[DATA.all.findIndex(x=>x.code===c.code)%HUES.length]}
+function mono(c,size){const h=hue(c);const ini=c.name.replace(/^(Professor|Madam|Mr|Mrs|The) /,'').split(' ').map(w=>w[0]).slice(0,2).join('');return '<span class="mono" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.42)+'px;background:radial-gradient(circle at 35% 30%,hsl('+h+' 55% 45%),hsl('+h+' 60% 22%))" aria-hidden="true">'+esc(ini)+'</span>';}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function sparks(n){for(let i=0;i<(n||24);i++){const s=document.createElement('i');s.className='spark';s.style.left='50%';s.style.top='45%';const a=Math.random()*6.28,d=80+Math.random()*200;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.background=['#e8b84a','#fff3c4','#ffd36b'][i%3];document.body.appendChild(s);setTimeout(()=>s.remove(),1100);}}
+function flash(word){const f=document.createElement('div');f.className='flash';f.innerHTML='<b>'+esc(word)+'</b>';document.body.appendChild(f);sparks(30);setTimeout(()=>f.remove(),1600);}
+function confetti(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=['#e8b84a','#9b1d2a','#f3e6c8','#6b8cff'][i%4];p.style.animationDuration=(2+Math.random()*2.5)+'s';p.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),5200);}}
+
+function topbar(c){const r=Math.min(st.round,4);return '<div class="topbar"><div class="who">'+mono(c,36)+'<b>'+esc(c.name)+'</b><span class="ldot'+(liveOK?' on':'')+'" id="ldot" title="'+(liveOK?'Connected to the host':'Not connected')+'"></span></div><div><div class="steps" aria-label="Round '+Math.min(r,3)+' of 3">'+[1,2,3].map(n=>'<i class="'+(n<=r?'on':'')+'"></i>').join('')+'</div><div class="rlabel">'+esc(st.round>=4?'The reveal':ROUNDNAME[st.round])+'</div></div></div>';}
+function newCount(){return Math.max(0,Math.min(st.round,3)-(st.readR||1));}
+function tabs(){const n=newCount();const t=(id,ic,label,b)=>'<button type="button" data-tab="'+id+'" class="'+(st.tab===id?'on':'')+'" aria-current="'+(st.tab===id?'page':'false')+'"><span class="ic" aria-hidden="true">'+ic+'</span>'+label+(b?'<span class="badge">'+b+' new</span>':'')+'</button>';
+return '<nav class="tabs" aria-label="Sections">'+t('story','📜','My story')+t('clues','🔎','Clues',n)+t('sus','🕵️','Suspects')+'</nav>';}
+
+function welcome(c){const h=hue(c);return '<div class="full"><div class="pre p1">The candles flicker…</div><div class="pre p2">Your envelope whispers a name…</div><div class="youare">Tonight, you are…</div><div class="crestwrap"><div class="orbit"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="crest" style="--glow:hsl('+h+' 80% 60% / .6);background:radial-gradient(circle at 35% 30%,hsl('+h+' 55% 45%),hsl('+h+' 60% 20%))">'+esc(c.name.replace(/^(Professor|Madam|Mr|Mrs|The) /,'').split(' ').map(w=>w[0]).slice(0,2).join(''))+'</div></div><div class="bigname shim">'+esc(c.name)+'</div><div class="role">'+esc(c.role)+'</div><button type="button" class="go" id="goIn">Open my secret file</button></div>';}
+
+function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b class="tm">$1</b>');}
+function beatsHTML(c,anim){const bs=c.beats||[c.story];return '<ul class="beats">'+bs.map((x,i)=>'<li'+(anim?' class="ink" style="animation-delay:'+(0.7+i*0.55)+'s"':'')+'>'+rich(x)+'</li>').join('')+'</ul>';}
+function storyTab(c){
+const o=st.open||{},an=st.anim||'';let h='<div class="tome">';
+const btn=(k,ic,label,sub)=>'<button type="button" class="hbtn" data-open="'+k+'" aria-expanded="'+(!!o[k])+'"><span class="hic" aria-hidden="true">'+ic+'</span><span class="lbl">'+label+'<small>'+sub+'</small></span><span class="chev" aria-hidden="true">❯</span></button>';
+h+=btn('story','✒','Your story','Where you were, and what you saw');
+if(o.story)h+='<div class="hpanel letter'+(an==='story'?' opening':'')+'"><div class="lhead">Hogwarts School of Witchcraft and Wizardry<b>'+esc(c.name)+'</b></div>'+beatsHTML(c,an==='story')+'<div class="signoff">Keep this to yourself.</div></div>';
+h+=btn('gossip','🦉','Gossip','What the castle is whispering');
+if(o.gossip)h+='<div class="hpanel prophet'+(an==='gossip'?' opening':'')+'"><div class="mast"><b>The Daily Prophet</b><span>Special edition · Overheard tonight</span></div><p'+(an==='gossip'?' class="ink" style="animation-delay:.6s"':'')+'>'+esc(c.gossip)+'</p></div>';
+h+=btn('secret','🔒',c.killer?'The truth':'Your secret',c.killer?'You are the killer. Open in private':'Open only when nobody is looking');
+if(o.secret)h+='<div class="hpanel envl'+(an==='secret'?' opening':'')+'"><button type="button" class="vault'+(an==='secret'?'':' show done')+'" id="vault" aria-expanded="'+(an!=='secret')+'"><span class="sealwrap" aria-hidden="true"><svg class="crack" viewBox="0 0 78 78"><path d="M39 4 L34 24 L44 34 L33 50 L41 74" fill="none" stroke="#2a0508" stroke-width="2.5"/></svg><span class="half l"></span><span class="half r"></span><span class="sealtxt">H</span></span><span class="cover">Tap the seal to break it</span><span class="inside"><b>'+(c.killer?'You are the killer. Never let anyone see this.':'Protect it at all costs.')+'</b><span class="stext">'+esc(c.killer?c.truth:c.secret)+'</span><small class="hide">Tap to seal it again</small></span></button></div>';
+h+='</div><p class="foot">'+(st.round<4?'When the host says a spell, tap <b>Cast a spell</b>.':'')+'<br><button class="ghost" id="swap" type="button">Not you? Change code</button></p>';
+st.anim='';
+return h;}
+function cluesTab(c){
+let h='';const fresh=st.freshR||0;
+const rounds=[[1,ROUNDNAME[1]+': what you know',c.r1.clues.map(esc).join('<br>'),null],[2,'After LUMOS: what you found',esc(c.r2.found),c.r2.img],[3,'After ALOHOMORA: what you found',esc(c.r3.found),c.r3.img]];
+rounds.slice().reverse().forEach(([n,t,body,img])=>{
+ if(st.round>=n)h+='<section class="card clue'+(fresh===n?' new':'')+'" id="r'+n+'"><h2>'+esc(t)+(n>1&&n>(st.readR||1)-0&&fresh===n?'<span class="newtag">NEW</span>':'')+'</h2><p>'+body+'</p>'+tipHTML(c,n)+(img&&typeof PHOTO!=='undefined'?PHOTO[img]:'')+'</section>';
+ else h+='<div class="sealed"><span class="w" aria-hidden="true">✉️</span><b>Round '+n+' is sealed.</b><br>It opens when the host says the next spell.</div>';
+});
+return h;}
+function susTab(c){
+const others=C.filter(x=>x.code!==c.code);const sus=st.sus||{},notes=st.notes||{};
+const prime=others.filter(x=>sus[x.code]===2);
+let h='<section class="card panel"><h2>Your suspect board</h2><p class="meta">Only you can see this. Mark everyone as you go, and jot down what they tell you.</p>';
+h+=prime.length?'<div class="prime">'+prime.slice(0,3).map(x=>mono(x,34)).join('')+'<div><b>Prime suspect'+(prime.length>1?'s':'')+':</b> '+prime.map(x=>esc(x.name)).join(', ')+'</div></div>':'<p class="quote">Who\'s lying? Tap “Guilty” on anyone who looks suspicious.</p>';
+h+='<div class="sgrid">'+others.map(x=>{const l=sus[x.code];return '<div class="sus'+(l===2?' l2':'')+'"><div class="top">'+mono(x,34)+'<span class="nm">'+esc(x.name)+'</span></div><div class="lv" role="group" aria-label="How suspicious is '+esc(x.name)+'">'+['Innocent','Hmm…','Guilty'].map((w,i)=>'<button type="button" data-sus="'+x.code+'" data-l="'+i+'" class="'+(l===i?'on':'')+'" aria-pressed="'+(l===i)+'">'+w+'</button>').join('')+'</div><textarea data-note="'+x.code+'" placeholder="Notes…" aria-label="Notes about '+esc(x.name)+'">'+esc(notes[x.code]||'')+'</textarea></div>';}).join('')+'</div></section>';
+return h;}
+
+function renderChar(c){
+document.body.classList.add('player');
+if(st.voteEnd&&st.round<4)return voteCard(c);
+if(!st.seen)return welcome(c);
+if(st.round>=4&&!st.revealSeen)return revealSeq(c);
+st.tab=st.tab||'story';
+if(st.tab==='clues'&&(st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}
+let h=topbar(c)+'<div style="padding:0 max(5vw,16px);max-width:760px;margin:0 auto">';
+if(st.round>=4)h+=revealCard(c);
+h+=st.tab==='clues'?cluesTab(c):st.tab==='sus'?susTab(c):storyTab(c);
+h+='</div>'+tabs()+(st.round<4?'<button type="button" class="fab" id="castBtn">Cast a spell</button>':'');
+return h;}
+function spellSheet(){const d=document.createElement('div');d.className='sheet';d.innerHTML='<div class="in" role="dialog" aria-modal="true" aria-labelledby="sh"><h2 id="sh" style="color:var(--wax)">Cast a spell</h2><p>Type the spell the host just said.</p><form class="form" id="spellForm"><input id="spellIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Spell" aria-label="Spell"><button type="submit">Cast</button></form><p class="err" id="spellErr"></p><button type="button" class="ghost" id="shClose">Close</button></div>';
+document.body.appendChild(d);const close=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)close();});d.querySelector('#shClose').addEventListener('click',close);
+const inp=d.querySelector('#spellIn');setTimeout(()=>inp.focus(),50);
+d.querySelector('#spellForm').addEventListener('submit',e=>{e.preventDefault();const v=S(inp.value),r=SPELLS[v],err=d.querySelector('#spellErr');
+ if(v===VOTESPELL){if(st.round<3){err.textContent='Not yet. The vote comes after the last round.';d.querySelector('.in').classList.add('shake');setTimeout(()=>d.querySelector('.in').classList.remove('shake'),400);return;}close();st.voteEnd=Date.now()+VOTE_MS;save();buzz([40,60,40]);render();window.scrollTo(0,0);return;}
+ if(r&&r>st.round){close();st.round=r;st.freshR=r;st.tab='clues';save();buzz([30,50,90]);flash(inp.value.trim().toUpperCase()+'!');setTimeout(owl,700);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
+ else{err.textContent=r?'You\'ve already cast that one. Wait for the next spell.':'Nothing happens… wait for the host to say the spell.';const i=d.querySelector('.in');i.classList.add('shake');buzz(80);setTimeout(()=>i.classList.remove('shake'),400);}
+});}
+function revealCard(c){
+const v=ALL[st.vote];let you;
+if(c.killer)you='<p class="secret"><b>You are the killer.</b> You escape if fewer than half the room voted for you. The host will count.</p>';
+else if(!v)you='<p class="meta">You didn\'t vote in time.</p>';
+else if(v.killer)you='<p class="secret" style="background:#1f4d2a"><b>You voted for '+esc(v.name)+'. You caught the killer!</b></p>';
+else you='<p class="secret"><b>You voted for '+esc(v.name)+'. The killer fooled you.</b></p>';
+return '<section class="card" id="top"><h2>The truth is revealed</h2>'+you+revealHTML()+'</section>';}
+function revealSeq(c){const k=C.find(x=>x.killer);return '<div class="reveal" id="rv"><div class="dots" id="rvd">The killer is<span>.</span><span>.</span><span>.</span></div><div id="rvn"></div><div id="rvv"></div><button type="button" class="ghost" id="rvSkip" style="margin-top:30px;color:var(--soft);border-color:#ffffff33">Skip</button></div>';}
+function runReveal(c){const k=C.find(x=>x.killer),v=ALL[st.vote];let done=false;
+const fin=()=>{if(done)return;done=true;st.revealSeen=true;st.tab='story';save();render();window.scrollTo(0,0);};
+const a=setTimeout(()=>{const n=document.getElementById('rvn');if(!n)return;document.getElementById('rvd').style.display='none';n.innerHTML=mono(k,110)+'<div class="slam">'+esc(k.name)+'</div>';buzz([200,80,200]);},2800);
+const b=setTimeout(()=>{const e=document.getElementById('rvv');if(!e)return;let t;if(c.killer)t='You fooled them all… or did you? The host is counting the votes.';else if(v&&v.killer){t='You caught the killer! 🎉';confetti();}else if(v)t='You voted for '+esc(v.name)+'. The killer fooled you!';else t='You didn\'t vote in time.';e.innerHTML='<div class="verdict">'+t+'</div><button type="button" id="rvGo" style="margin-top:22px">See how it happened</button>';document.getElementById('rvGo').addEventListener('click',fin);},4300);
+document.getElementById('rvSkip').addEventListener('click',()=>{clearTimeout(a);clearTimeout(b);fin();});}
+function voteCard(c){
+const opts=C.filter(x=>x.code!==c.code).map(x=>'<button type="button" class="vb'+(st.vote===x.code?' on':'')+'" data-v="'+x.code+'" aria-pressed="'+(st.vote===x.code)+'">'+mono(x,38)+'<span>'+esc(x.name)+'</span></button>').join('');
+const R=64,L=2*Math.PI*R;
+return '<div class="vote" id="top"><h2>Who killed '+esc(VICTIM)+'?</h2><p style="color:var(--soft)">Point your wand. You can change your mind until the timer runs out.</p><div class="ring" id="ring"><svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="arc" cx="75" cy="75" r="'+R+'" fill="none" stroke="#e8b84a" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+L+'" stroke-dashoffset="0"/></svg><div class="t" id="vcd">1:00</div></div><div class="locked-in" id="lk">'+(st.vote?'Locked in: '+esc(ALL[st.vote].name):'Tap a suspect')+'</div><div class="vgrid2">'+opts+'</div><p class="foot">Playing as '+esc(c.name)+'</p></div>';}
+
+function owl(){const o=document.createElement('div');o.className='owl';o.innerHTML='<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g class="wing"><path d="M60 40 C30 10 10 18 2 30 C20 30 35 38 50 46z" fill="#d8c3a0"/><path d="M60 40 C90 10 110 18 118 30 C100 30 85 38 70 46z" fill="#d8c3a0"/></g><ellipse cx="60" cy="46" rx="14" ry="18" fill="#eadcc2"/><circle cx="55" cy="40" r="4" fill="#2a1a0e"/><circle cx="65" cy="40" r="4" fill="#2a1a0e"/><path d="M58 46l2 4 2-4z" fill="#c8902b"/><rect x="50" y="64" width="20" height="13" rx="1" fill="#fffaf0" stroke="#9b1d2a"/><circle cx="60" cy="70" r="3" fill="#9b1d2a"/></svg>';document.body.appendChild(o);setTimeout(()=>o.remove(),2200);}
+function magicLayer(){if(document.getElementById('magic'))return;const m=document.createElement('div');m.id='magic';m.setAttribute('aria-hidden','true');let h='';
+for(let i=0;i<45;i++)h+='<i class="st" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(2+Math.random()*3)+'s"></i>';
+for(let i=0;i<16;i++)h+='<i class="mt" style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*12)+'s;animation-duration:'+(10+Math.random()*10)+'s"></i>';
+for(let i=0;i<6;i++)h+='<i class="cd" style="left:'+(6+i*16+Math.random()*6)+'%;top:'+(8+Math.random()*60)+'%;animation-delay:'+(Math.random()*3)+'s"><b></b></i>';
+m.innerHTML=h;document.body.prepend(m);
+document.addEventListener('pointerdown',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<7;i++){const s=document.createElement('i');s.className='spark tiny';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';const a=Math.random()*6.28,d=20+Math.random()*40;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900);}},{passive:true});}
+
+function render(){
+if(st.code===HOST){document.body.classList.remove('player');app.innerHTML=renderHost();}
+else if(ALL[st.code])app.innerHTML=renderChar(ALL[st.code]);
+else{st.code='';document.body.classList.remove('player');app.innerHTML=START0.replace('Twelve suspects',WORD[N]+' suspects');bindStart();return;}
+bindCommon();
+const tl=document.getElementById('hvtally');if(tl)tl.innerHTML=tallyHTML();const ph=document.getElementById('phones');if(ph)ph.innerHTML=phonesHTML();
+if(document.getElementById('rv'))runReveal(ALL[st.code]);
+const nv=document.querySelector('.envl.opening #vault:not(.show)');if(nv)setTimeout(()=>nv.click(),900);
+if(st.tab==='clues'&&ALL[st.code]&&st.seen){if((st.readR||1)<Math.min(st.round,3)){st.readR=Math.min(st.round,3);save();}}
+}
+function bindStart(){
+const f=document.getElementById('codeForm');
+f.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('codeIn').value);
+if(v===HOST){st.code=v;save();initCast();render();window.scrollTo(0,0);return;}
+if(ALL[v]){if(st.code!==v||st.last!==v){Object.assign(st,{seen:false,open:{},sus:{},notes:{},round:1,readR:1,freshR:0,vote:null,voteEnd:0,revealSeen:false,tab:'story',step:0});}st.last=v;st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>sparks(36),450);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
+else{document.getElementById('codeErr').textContent=DATA.all.some(x=>x.code===v)?'That character isn\'t playing in this group. Ask your host for the newest link.':'That code isn\'t right. Check your card and try again.';const fm=document.getElementById('start');fm.classList.add('shake');buzz(80);setTimeout(()=>fm.classList.remove('shake'),400);}});
+}
+function bindCommon(){
+const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',fn);};
+on('swap',()=>{st.code='';st.seen=false;st.open={};save();render();window.scrollTo(0,0);});
+on('goIn',()=>{st.seen=true;st.tab='story';save();render();window.scrollTo(0,0);});
+on('castBtn',spellSheet);
+on('vault',e=>{const v=e.currentTarget;if(v.classList.contains('show')){v.classList.remove('show','done','burst');v.setAttribute('aria-expanded','false');return;}if(v.dataset.busy)return;v.dataset.busy='1';v.classList.add('cracking');buzz(40);setTimeout(()=>{v.classList.remove('cracking');v.classList.add('show','burst');v.setAttribute('aria-expanded','true');buzz([30,40,90]);sparks(28);delete v.dataset.busy;if((st.step||0)<3){st.step=3;save();}setTimeout(()=>v.classList.remove('burst'),800);},380);});
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.open;st.open=st.open||{};st.open[k]=!st.open[k];st.anim=st.open[k]?k:'';save();if(st.open[k]){buzz([20,30,20]);sparks(16);}const y=window.scrollY;render();window.scrollTo({top:y});if(st.open[k])setTimeout(()=>{const t=document.querySelector('[data-open="'+k+'"]');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},100);}));
+const fo=document.getElementById('introFold');if(fo)fo.addEventListener('toggle',()=>{if(!fo.open&&!st.readIntro){st.readIntro=true;save();}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{const was=st.tab;st.tab=b.dataset.tab;if(was==='clues'&&st.tab!=='clues')st.freshR=0;if(st.tab==='story')st.readIntro=true;save();render();window.scrollTo(0,0);}));
+document.querySelectorAll('[data-sus]').forEach(b=>b.addEventListener('click',()=>{st.sus=st.sus||{};const k=b.dataset.sus,l=Number(b.dataset.l);st.sus[k]=st.sus[k]===l?undefined:l;save();buzz(10);const y=window.scrollY;render();window.scrollTo(0,y);}));
+document.querySelectorAll('[data-note]').forEach(t=>t.addEventListener('input',()=>{st.notes=st.notes||{};st.notes[t.dataset.note]=t.value;save();}));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{st.t=st.t||{};const id=b.dataset.t;st.t[id]=Math.max(0,(st.t[id]||0)+Number(b.dataset.s));document.getElementById(id).textContent=st.t[id];save();}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{st.vote=b.dataset.v;save();buzz(25);send({t:'ballot',vid:st.voteId||'local',voter:st.code,vote:st.vote});document.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x.dataset.v===st.vote);x.setAttribute('aria-pressed',x.dataset.v===st.vote);});const lk=document.getElementById('lk');if(lk)lk.textContent='Locked in: '+ALL[st.vote].name;}));
+voteTick();
+const hv=document.getElementById('hVote');if(hv)hv.addEventListener('click',()=>{const id=Math.random().toString(36).slice(2,10);st.hostVoteId=id;st.hostVoteEnd=Date.now()+VOTE_MS;st.ballots={};save();render();send({t:'vote',id,ms:VOTE_MS,end:st.hostVoteEnd}).then(ok=>{const m=document.getElementById('hvmsg');if(m&&!ok)m.textContent='Could not reach the phones. Ask everyone to type HOMENUM REVELIO instead.';});});
+const rt=document.getElementById('resetT');if(rt)rt.addEventListener('click',()=>{st.t={};save();render();});
+const t20=document.getElementById('t20');if(t20){t20.addEventListener('click',()=>startT(20));document.getElementById('t25').addEventListener('click',()=>startT(15));document.getElementById('tStop').addEventListener('click',()=>{if(tmr)clearInterval(tmr);tmr=null;});}
+}
+initCast();
+bindCast();
+magicLayer();
+render();
+connect();
+}
+</script>
+</body>
+</html>
