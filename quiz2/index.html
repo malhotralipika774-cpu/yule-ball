@@ -72,19 +72,19 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 const Q=[
 [1, "Philosopher's Stone", "What sends Fluffy, the three-headed dog, to sleep?", "Music"],
 [1, "Chamber of Secrets", "Which tree do Harry and Ron crash the flying car into?", "The Whomping Willow"],
-[1, "Prisoner of Azkaban", "What do you say to open the Marauder's Map?", "“I solemnly swear that I am up to no good”"],
+[1, "Prisoner of Azkaban", "What does Hermione do to Draco when he laughs about Buckbeak being killed?", "She punches him"],
 [1, "Goblet of Fire", "Who really put Harry's name in the Goblet of Fire?", "Barty Crouch Jr., disguised as Moody"],
 [1, "Order of the Phoenix", "Which secret room does Dumbledore's Army train in?", "The Room of Requirement"],
 [1, "Half-Blood Prince", "Who is the Half-Blood Prince?", "Snape"],
 [1, "Deathly Hallows Part 2", "Who kills Voldemort's snake, Nagini?", "Neville"],
 [2, "Philosopher's Stone", "How does Harry catch his very first Snitch?", "In his mouth"],
-[2, "Prisoner of Azkaban", "Neville's Boggart turns into Snape. Whose clothes does he make Snape wear?", "His grandmother's"],
-[2, "Goblet of Fire", "What does Harry call for to help him get past the dragon?", "His broom, the Firebolt"],
+[2, "Prisoner of Azkaban", "Where had Peter Pettigrew been hiding for twelve years?", "With the Weasleys, as Ron's pet rat Scabbers"],
+[2, "Goblet of Fire", "The Triwizard Cup is a trap. What happens when Harry and Cedric touch it?", "It takes them to the graveyard, because it's a Portkey"],
 [2, "Order of the Phoenix", "Harry and Luna can see the Thestrals, but most students can't. Why?", "They have both seen someone die"],
 [2, "Half-Blood Prince", "Harry and Dumbledore bring a locket back from the cave. What's wrong with it?", "It's a fake. Someone had already taken the real one"],
 [2, "Deathly Hallows Part 1", "Ron walks out on Harry and Hermione. Which object helps him find them again?", "The Deluminator"],
 [2, "Deathly Hallows Part 2", "Who does Hermione disguise herself as to break into Gringotts?", "Bellatrix"],
-[3, "Chamber of Secrets", "The basilisk's poison is killing Harry. What saves him?", "The tears of Fawkes, Dumbledore's phoenix"],
+[3, "Chamber of Secrets", "How do Harry and Ron escape from Aragog's giant spiders?", "The flying car turns up and rescues them"],
 [3, "Prisoner of Azkaban", "A Patronus saves Harry and Sirius by the lake. Who does Harry think cast it?", "His father"],
 [3, "Goblet of Fire", "In the graveyard, what does Cedric's ghost ask Harry to do?", "Take his body back to his father"],
 [3, "Order of the Phoenix", "How does Hermione trick Umbridge into going into the Forbidden Forest?", "She says Dumbledore's secret weapon is hidden there"],
@@ -93,7 +93,7 @@ const Q=[
 [3, "Deathly Hallows Part 2", "Voldemort strikes Harry in the forest. Which real place does Harry seem to wake up in?", "King's Cross station"]
 ];
 const TIE="Bill, Charlie, Percy, Fred, George, Ron and Ginny";
-const $=i=>document.getElementById(i),T=Q.length,KEY="hp-open-quiz";
+const $=i=>document.getElementById(i),T=Q.length,KEY="hp-open-quiz-2";
 let s={i:0,pick:{},won:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.pick&&v.won&&v.i>=0&&v.i<=T)s=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
