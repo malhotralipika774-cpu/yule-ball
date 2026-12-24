@@ -351,6 +351,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 .qr{max-width:240px;margin:16px auto 0;border-radius:10px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}
 .howler.open{font-style:normal}.howler.open p{margin:0 0 10px}.howler.open p:last-child{margin:0}
 .tip{margin-top:14px;padding:12px 14px;border-left:3px solid #a87a2a;background:#7a4a1418;font-size:17px;line-height:1.5}
+.rnav{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px 12px;margin:0 0 6px;background:#0d1024f2;border-bottom:1px solid #ffffff22}
+.rnav a{flex:1;max-width:150px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #e8b84a;color:#e8b84a;text-decoration:none;font-weight:600;font-size:16px}
+.rnav a[aria-current]{background:#e8b84a;color:#2a1206}
+.rounds{display:grid;gap:14px;margin-top:14px}
+.rounds a{display:block;min-height:76px;padding:14px 18px;border-radius:12px;background:#8f1a26;color:#fff;text-decoration:none}
+.rounds b{display:block;font:26px/1.2 "IM Fell English",Georgia,serif}.rounds span{font-size:17px;color:#ffe2c4}
 </style>
 <main id="app">
 <section class="card" id="start">
@@ -419,7 +425,7 @@ const revealHTML=()=>DATA.reveal+C.filter(c=>c.reveal).map(c=>'<p>'+esc(c.reveal
 
 function renderHost(){
 const card=(t,b)=>'<section class="card"><h2>'+t+'</h2>'+b+'</section>';
-let html='<section class="card"><span class="seal">★</span><h2>How many people are playing?</h2><p class="meta">Count everyone except you, then tap the number. You\'ll get the link and codes for exactly that group.</p><div class="nums">'+[8,9,10,11,12,13,14].map(n=>'<button type="button" data-n="'+n+'" class="'+(st.hostN===n?'':'ghost')+'" aria-pressed="'+(st.hostN===n)+'">'+n+'</button>').join('')+'</div>'+(st.hostN?'<p class="meta">Someone arrived late? Tap a bigger number. Nobody\'s character changes, and you get one more code.</p>':'')+'</section>';
+let html='<nav class="rnav" aria-label="Rounds"><a href="/yule-ball/?host=1" aria-current=page>Round 1</a><a href="/halloween-feast-/?host=1">Round 2</a><a href="/yule-ball/express/?host=1">Round 3</a></nav><section class="card"><span class="seal">★</span><p class="meta">Round 1: The Yule Ball</p><h2>How many people are playing?</h2><p class="meta">Count everyone except you, then tap the number. You\'ll get the link and codes for exactly that group.</p><div class="nums">'+[8,9,10,11,12,13,14].map(n=>'<button type="button" data-n="'+n+'" class="'+(st.hostN===n?'':'ghost')+'" aria-pressed="'+(st.hostN===n)+'">'+n+'</button>').join('')+'</div>'+(st.hostN?'<p class="meta">Someone arrived late? Tap a bigger number. Nobody\'s character changes, and you get one more code.</p>':'')+'</section>';
 if(!st.hostN)return html+'<p class="foot"><button class="ghost" id="swap" type="button">Leave host panel</button></p>';
 const L=guestLink(),gone=goneNames();
 html+='<section class="card" id="share"><h2>Link for '+N+' people</h2><p>Share this link, or let everyone scan the code.</p><p class="glink" id="glink">'+esc(L)+'</p><div class="row"><button type="button" id="copyL">Copy link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('You\'ve been summoned. Open this and type your secret code: '+L)+'">Send on WhatsApp</a></div><div class="qr" aria-label="QR code for the guest link">'+DATA.qr[N]+'</div></section>';
@@ -590,7 +596,7 @@ if(st.tab==='clues'&&ALL[st.code]&&st.seen){if((st.readR||1)<Math.min(st.round,3
 function bindStart(){
 const f=document.getElementById('codeForm');
 f.addEventListener('submit',e=>{e.preventDefault();const v=S(document.getElementById('codeIn').value);
-if(v===HOST){st.code=v;save();initCast();render();window.scrollTo(0,0);return;}
+if(v===HOST){try{localStorage.setItem('mm-host','1')}catch(e){}st.code=v;save();initCast();render();window.scrollTo(0,0);return;}
 if(ALL[v]){if(st.code!==v||st.last!==v){Object.assign(st,{seen:false,open:{},sus:{},notes:{},round:1,readR:1,freshR:0,vote:null,voteEnd:0,revealSeen:false,tab:'story',step:0});}st.last=v;st.code=v;save();const env=document.getElementById('env');env.style.animation='none';env.classList.add('open');buzz([20,40,20]);setTimeout(()=>sparks(36),450);setTimeout(()=>{render();window.scrollTo(0,0);},1500);}
 else{document.getElementById('codeErr').textContent=DATA.all.some(x=>x.code===v)?'That character isn\'t playing in this group. Ask your host for the newest link.':'That code isn\'t right. Check your card and try again.';const fm=document.getElementById('start');fm.classList.add('shake');buzz(80);setTimeout(()=>fm.classList.remove('shake'),400);}});
 }
@@ -612,6 +618,7 @@ const hv=document.getElementById('hVote');if(hv)hv.addEventListener('click',()=>
 const rt=document.getElementById('resetT');if(rt)rt.addEventListener('click',()=>{st.t={};save();render();});
 const t20=document.getElementById('t20');if(t20){t20.addEventListener('click',()=>startT(20));document.getElementById('t25').addEventListener('click',()=>startT(15));document.getElementById('tStop').addEventListener('click',()=>{if(tmr)clearInterval(tmr);tmr=null;});}
 }
+try{if(new URLSearchParams(location.search).get('host')==='1'&&localStorage.getItem('mm-host')==='1'&&st.code!==HOST){st.code=HOST;save();}}catch(e){}
 initCast();
 bindCast();
 magicLayer();

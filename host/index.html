@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murder mystery: host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#0d1024;--sky2:#1c1f3f;--parch:#f3e6c8;--parch2:#e6d3a8;--ink:#2a1a0e;--gold:#e8b84a;--wax:#9b1d2a;--soft:#b9b3d6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sky);color:#f1ecff;font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:linear-gradient(180deg,#05061a 0%,var(--sky2) 70%,var(--sky) 100%);padding:28px max(5vw,16px) 0;overflow:hidden}
+.hero svg{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+.hero h1{font-size:clamp(34px,8vw,52px);color:var(--gold);text-align:center;margin-top:-8px}
+.hero p{text-align:center;color:var(--soft);margin:8px auto 0;max-width:34em;font-style:italic}
+.candle{animation:flick 2.6s ease-in-out infinite alternate}
+.candle:nth-child(2n){animation-duration:3.3s}
+@keyframes flick{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 760 250" role="img" aria-label="A castle at night under a full moon with floating candles">
+<defs><radialGradient id="m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7dc"/><stop offset="1" stop-color="#f0d98f"/></radialGradient></defs>
+<circle cx="600" cy="70" r="46" fill="url(#m)"/><circle cx="586" cy="60" r="7" fill="#e6cd85" opacity=".6"/><circle cx="612" cy="84" r="5" fill="#e6cd85" opacity=".6"/>
+<g fill="#fff" opacity=".8"><circle cx="80" cy="40" r="1.6"/><circle cx="170" cy="90" r="1.2"/><circle cx="300" cy="30" r="1.4"/><circle cx="420" cy="70" r="1"/><circle cx="700" cy="150" r="1.3"/><circle cx="500" cy="25" r="1.1"/><circle cx="40" cy="120" r="1"/></g>
+<path d="M0 250V205h70v-40l14-30 14 30v40h40v-70l20-46 20 46v70h50v-30h30v-60l26-60 26 60v60h30v30h60v-90l22-50 22 50v90h40v-50l18-40 18 40v50h70v-30l14-28 14 28v30h120v45z" fill="#090a18"/>
+<g fill="#f3c14f"><rect x="186" y="150" width="6" height="10" rx="1"/><rect x="292" y="120" width="6" height="11" rx="1"/><rect x="408" y="160" width="6" height="10" rx="1"/><rect x="492" y="178" width="5" height="9" rx="1"/></g>
+<g><g class="candle"><rect x="120" y="60" width="9" height="30" fill="#f6ead0"/><path d="M124.5 46c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="250" y="88" width="9" height="28" fill="#f6ead0"/><path d="M254.5 74c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="380" y="50" width="9" height="30" fill="#f6ead0"/><path d="M384.5 36c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="480" y="100" width="9" height="26" fill="#f6ead0"/><path d="M484.5 86c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g>
+<g class="candle"><rect x="690" y="40" width="9" height="28" fill="#f6ead0"/><path d="M694.5 26c5 7 4 12 0 13-4-1-5-6 0-13z" fill="#ffcf5a"/></g></g>
+</svg>
+<h1>Murder Mystery Night</h1>
+<p>Three rounds. Three murders. You run the night from here.</p>
+<div style="height:28px"></div>
+</header>
+
+<style>
+main{padding:0 max(5vw,16px) 56px;max-width:760px;margin:0 auto}
+.card{background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);border-radius:14px;padding:22px 20px;margin-top:22px;box-shadow:0 10px 30px #0008}
+.card h2{font-size:clamp(28px,6vw,38px);color:var(--wax)}
+.card h3{font-size:22px;color:var(--wax);margin-top:20px}
+.card p{margin:8px 0}
+.form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.form input{flex:1 1 200px;min-height:48px;font-size:18px;padding:8px 14px;border-radius:10px;border:2px solid #b38a4a;background:#fffaf0;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.form input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{min-height:48px;padding:8px 18px;border-radius:10px;border:0;background:var(--wax);color:#fff6e6;cursor:pointer}
+button.ghost{background:transparent;color:var(--wax);border:2px solid var(--wax)}
+.err{color:var(--wax);font-style:italic;min-height:1.5em;margin:6px 0 0}
+.seal{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--wax);color:#ffe7b0;font:28px "IM Fell English",serif;box-shadow:inset 0 -4px 0 #0003;float:right;margin:0 0 8px 12px}
+.meta{font-style:italic;color:#6b4a2a}
+.secret{background:#2a1a0e;color:#f3e6c8;border-radius:10px;padding:12px 14px;margin-top:10px}
+.secret b{color:var(--gold)}
+ul.c{padding-left:1.2em;margin:6px 0}ul.c li{margin:6px 0}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vbtn{min-height:52px;background:#fff;color:inherit;border:2px solid var(--gold);font-size:16px}.vbtn.on{background:var(--gold);color:#1b1424;font-weight:600}
+.goal{border-left:4px solid var(--gold);padding:6px 10px;background:#fff6dd;margin:8px 0;border-radius:0 8px 8px 0}
+.locked{opacity:.75;font-style:italic;border:2px dashed #b38a4a;border-radius:10px;padding:12px;margin-top:16px}
+.foot{color:var(--soft);text-align:center;font-style:italic;margin-top:28px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tally{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:6px 0}
+.tally button{min-height:44px;min-width:44px;padding:0 10px}
+.tally span.n{font-size:22px;min-width:2.2em;text-align:center;font-family:"IM Fell English",serif}
+.codes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.codes b{font-family:"IM Fell English",serif;letter-spacing:.05em}
+details{margin-top:10px}summary{cursor:pointer;color:var(--wax);font-weight:600;min-height:44px;display:flex;align-items:center}
+.howler{background:#7a1420;color:#ffe9c9;border-radius:12px;padding:14px;font-style:italic}
+.timer{font:40px "IM Fell English",serif;color:var(--wax)}
+</style>
+<style>
+/* ===== UX layer ===== */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.player main{padding-bottom:120px}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:18px auto 6px;perspective:800px}
+.env .back{position:absolute;inset:0;background:linear-gradient(160deg,#e9d6aa,#cdb07a);border-radius:8px;box-shadow:0 18px 40px #000a}
+.env .letter{position:absolute;left:8%;right:8%;top:12%;bottom:10%;background:#fffaf0;border-radius:4px;transition:transform .9s cubic-bezier(.2,.8,.2,1);display:grid;place-items:center;font:20px "IM Fell English",serif;color:var(--wax)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#dcc08a,#c7a66d);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:2;border-radius:8px 8px 0 0}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#e3cc98,#c9a86f);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:3}
+.env .wax{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4303f,#7a0f1c);z-index:4;display:grid;place-items:center;color:#ffd9a0;font:30px "IM Fell English",serif;box-shadow:0 3px 0 #0005;transition:transform .5s,opacity .5s}
+.env.open .wax{transform:scale(1.5) rotate(25deg);opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .letter{transform:translateY(-62%)}
+.env{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.teaser{display:flex;justify-content:center;gap:18px;margin:14px 0 4px;flex-wrap:wrap;color:#6b4a2a;font-style:italic;font-size:15px}
+.teaser span::before{content:"✦ ";color:var(--gold)}
+/* character reveal */
+.full{min-height:calc(100svh - 40px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 18px}
+.youare{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;animation:fadeup .8s .2s forwards}
+.crest{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font:56px "IM Fell English",serif;color:#fff3d6;margin:18px auto;box-shadow:0 0 0 6px #0004,0 0 60px var(--glow,#e8b84a88);opacity:0;animation:pop .9s .9s cubic-bezier(.2,1.4,.4,1) forwards}
+.bigname{font:clamp(40px,10vw,64px) "IM Fell English",serif;color:var(--gold);opacity:0;animation:fadeup .8s 1.5s forwards}
+.full .role{color:var(--soft);font-style:italic;opacity:0;animation:fadeup .8s 1.9s forwards}
+.full .go{margin-top:28px;opacity:0;animation:fadeup .8s 2.4s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.mono{display:inline-grid;place-items:center;border-radius:50%;color:#fff3d6;font-family:"IM Fell English",serif;flex:none}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:#0d1024ee;backdrop-filter:blur(8px);padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff14}
+.topbar .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.topbar .who b{font:20px "IM Fell English",serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{width:28px;height:6px;border-radius:3px;background:#ffffff22}
+.steps i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.rlabel{font-size:13px;color:var(--soft);font-style:italic;white-space:nowrap}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0d1ff2;backdrop-filter:blur(8px);border-top:1px solid #ffffff1a;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;color:var(--soft);border-radius:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;position:relative}
+.tabs button .ic{font-size:21px;line-height:1}
+.tabs button.on{color:var(--gold)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--gold);border-radius:0 0 3px 3px}
+.badge{position:absolute;top:8px;left:calc(50% + 10px);background:var(--wax);color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.fab{position:fixed;right:16px;bottom:78px;z-index:31;border-radius:999px;background:linear-gradient(135deg,#f3cf6a,#c8902b);color:#2a1a0e;font-weight:600;box-shadow:0 8px 24px #000a,0 0 24px #e8b84a66;padding:10px 18px;min-height:52px}
+.fab::before{content:"✦ "}
+/* cards inside player */
+.panel{animation:fadeup .4s}
+.quote{background:#fff6dd;border-radius:12px;padding:10px 14px;margin:8px 0;font-style:italic;position:relative}
+.whisper{background:#2b2244;color:#efe8ff;border-radius:12px;padding:12px 14px;margin-top:8px}
+.whisper::before{content:"🤫 Gossip";display:block;font-size:13px;color:var(--soft);margin-bottom:4px;font-style:normal}
+.vault{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;cursor:pointer;background:#2a1a0e;color:#f3e6c8;padding:14px;min-height:96px;border:0;width:100%;text-align:left;font-size:inherit;display:block}
+.vault p{filter:blur(9px);transition:filter .35s;user-select:none}
+.vault .cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-style:italic;color:var(--gold);background:#2a1a0ecc;transition:opacity .35s;padding:10px}
+.vault.show p{filter:none}.vault.show .cover{opacity:0;pointer-events:none}
+.vault b{color:var(--gold)}
+.fold summary{font:22px "IM Fell English",serif}
+.clue{border-left:5px solid var(--gold)}
+.clue.new{animation:glow 2.2s ease-out 2}
+@keyframes glow{0%{box-shadow:0 0 0 0 #e8b84acc}100%{box-shadow:0 0 0 18px #e8b84a00}}
+.newtag{display:inline-block;background:var(--wax);color:#fff;font:600 12px "EB Garamond",serif;padding:2px 8px;border-radius:8px;vertical-align:middle;margin-left:8px;letter-spacing:.05em}
+.sealed{margin-top:22px;border-radius:14px;border:2px dashed #e8b84a66;padding:18px;text-align:center;color:var(--soft)}
+.sealed .w{font-size:34px;display:block;filter:grayscale(.3)}
+/* suspects */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sus{background:#fffaf0;border:2px solid #d9c497;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.sus .top{display:flex;align-items:center;gap:8px}
+.sus .nm{font-weight:600;line-height:1.15}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lv button{min-height:40px;padding:2px;font-size:13px;background:#efe3c4;color:var(--ink);border-radius:8px}
+.lv button.on[data-l="0"]{background:#3f7d4a;color:#fff}
+.lv button.on[data-l="1"]{background:#c8902b;color:#fff}
+.lv button.on[data-l="2"]{background:var(--wax);color:#fff}
+.sus.l2{border-color:var(--wax);box-shadow:0 0 0 2px #9b1d2a55}
+.sus textarea{font:15px "EB Garamond",serif;border:1px solid #d9c497;border-radius:8px;padding:6px;min-height:40px;resize:vertical;background:#fff;color:var(--ink)}
+.prime{display:flex;align-items:center;gap:12px;background:#2a1a0e;color:#f3e6c8;border-radius:12px;padding:12px;margin-top:10px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:linear-gradient(170deg,var(--parch),var(--parch2));color:var(--ink);width:min(760px,100%);border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#fff6cfee 0%,#e8b84a99 35%,#0d102400 70%);animation:flash 1.5s forwards}
+.flash b{font:clamp(48px,14vw,96px) "IM Fell English",serif;color:#2a1a0e;text-shadow:0 0 30px #fff;animation:pop .6s}
+@keyframes flash{0%{opacity:0}15%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.spark{position:fixed;z-index:61;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;animation:spark 1s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+/* vote */
+.vote{min-height:100svh;padding:24px max(5vw,16px) 40px;text-align:center;background:radial-gradient(circle at 50% 0,#3a0d16,#0d1024 60%)}
+.vote h2{font:clamp(34px,9vw,52px) "IM Fell English",serif;color:var(--gold)}
+.ring{position:relative;width:150px;height:150px;margin:14px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font:44px "IM Fell English",serif;color:#fff}
+.ring.hurry .t{color:#ff6b6b;animation:pulse .5s infinite}
+.vgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px;text-align:left}
+.vb{display:flex;align-items:center;gap:10px;background:#ffffff10;color:#f1ecff;border:2px solid #ffffff22;border-radius:12px;padding:8px 10px;min-height:60px;font-size:16px}
+.vb.on{border-color:var(--gold);background:#e8b84a22;box-shadow:0 0 18px #e8b84a55}
+.locked-in{color:var(--gold);font-style:italic;min-height:1.6em;margin-top:10px}
+/* reveal */
+.reveal{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;background:#05050d}
+.reveal .dots{font:italic 26px "EB Garamond",serif;color:var(--soft)}
+.reveal .dots span{animation:blink 1.2s infinite}.reveal .dots span:nth-child(2){animation-delay:.2s}.reveal .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.15}}
+.slam{font:clamp(44px,12vw,76px) "IM Fell English",serif;color:#ff4d5e;text-shadow:0 0 40px #ff4d5e88;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+.verdict{margin-top:16px;font:22px "EB Garamond",serif;animation:fadeup .6s}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+body.player .hero{display:none}
+body.player main{padding-left:0;padding-right:0;max-width:none}
+.player .foot{margin-bottom:140px}
+
+/* ===== magic v2 ===== */
+#magic{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app,.topbar,.tabs,.fab{position:relative;z-index:1}
+.topbar{position:sticky}.tabs,.fab{position:fixed}
+#magic .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.1;transform:scale(.6)}to{opacity:1;transform:scale(1.4)}}
+#magic .mt{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffd36b;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.8}100%{opacity:0;transform:translate(30px,-105vh)}}
+#magic .cd{position:absolute;width:7px;height:22px;background:#f6ead0;border-radius:2px;opacity:.35;animation:flick 3s ease-in-out infinite alternate}
+#magic .cd b{position:absolute;left:-2px;top:-12px;width:11px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb02e 60%,transparent 70%);filter:blur(.3px);animation:fl .4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(1.15,1.25) translateY(-1px)}}
+.spark.tiny{width:4px;height:4px;box-shadow:0 0 6px #ffd36b;animation-duration:.8s}
+.shim{background:linear-gradient(90deg,var(--c1,#9b1d2a) 0%,var(--c2,#d4892b) 45%,var(--c1,#9b1d2a) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shim 5s linear infinite}
+.bigname.shim{--c1:#e8b84a;--c2:#fff6d6}
+@keyframes shim{to{background-position:-220% 0}}
+.unfurl{animation:unfurl .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unfurl{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-10px) scaleY(.96);opacity:.3}to{clip-path:inset(0 0 0 0 round 14px);transform:none;opacity:1}}
+.ink{opacity:0;filter:blur(4px);animation:inkin .7s forwards}
+@keyframes inkin{to{opacity:1;filter:none}}
+/* sealed secret */
+.vault{min-height:150px;background:linear-gradient(170deg,#3a2614,#1d120a);padding:18px;text-align:center}
+.vault .sealwrap{position:absolute;left:50%;top:38%;width:78px;height:78px;margin:-39px 0 0 -39px;z-index:3;transition:opacity .4s .5s}
+.vault .half{position:absolute;top:0;width:39px;height:78px;background:radial-gradient(circle at 100% 40%,#c4303f,#7a0f1c);transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.vault .half.l{left:0;border-radius:39px 0 0 39px}
+.vault .half.r{right:0;border-radius:0 39px 39px 0;background:radial-gradient(circle at 0 40%,#c4303f,#7a0f1c)}
+.vault .sealtxt{position:absolute;inset:0;display:grid;place-items:center;font:34px "IM Fell English",serif;color:#ffd9a0;transition:opacity .2s}
+.vault .cover{position:absolute;left:0;right:0;bottom:14px;inset:auto 0 14px 0;background:none;color:var(--gold)}
+.vault .inside{display:block;opacity:0;transform:scale(.96);transition:opacity .6s .35s,transform .6s .35s}
+.vault .inside .stext{display:block;margin-top:6px}
+.vault.show .half.l{transform:translate(-70px,30px) rotate(-40deg);opacity:0}
+.vault.show .half.r{transform:translate(70px,30px) rotate(40deg);opacity:0}
+.vault.show .sealtxt,.vault.show .cover{opacity:0}
+.vault.show .inside{opacity:1;transform:none}
+.vault.show .sealwrap{pointer-events:none}
+/* owl */
+.owl{position:fixed;z-index:62;left:-140px;top:30%;pointer-events:none;animation:owlfly 2s cubic-bezier(.4,.1,.6,1) forwards}
+.owl .wing{transform-origin:60px 40px;animation:flap .22s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.6)}}
+@keyframes owlfly{0%{transform:translate(0,40px)}50%{transform:translate(60vw,-40px)}100%{transform:translate(calc(100vw + 280px),20px)}}
+/* welcome */
+.pre{font:italic 22px "EB Garamond",serif;color:var(--soft);opacity:0;height:0;overflow:visible}
+.p1{animation:ghost 1.6s .2s}
+.p2{animation:ghost 1.6s 1.6s}
+@keyframes ghost{0%{opacity:0;transform:translateY(10px)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.youare{animation-delay:3.1s!important}
+.crestwrap{position:relative;width:180px;height:180px;display:grid;place-items:center;margin:10px auto}
+.crestwrap .crest{margin:0;animation-delay:3.7s!important}
+.orbit{position:absolute;inset:0;animation:spin 7s linear infinite;opacity:0;animation-name:spin,appear;animation-duration:7s,1s;animation-delay:0s,3.9s;animation-fill-mode:none,forwards;animation-iteration-count:infinite,1}
+.orbit i{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 12px #ffd36b;transform-origin:4px 90px}
+.orbit i:nth-child(2){transform:rotate(60deg)}.orbit i:nth-child(3){transform:rotate(120deg)}.orbit i:nth-child(4){transform:rotate(180deg)}.orbit i:nth-child(5){transform:rotate(240deg)}.orbit i:nth-child(6){transform:rotate(300deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{to{opacity:1}}
+.bigname{animation-delay:4.3s!important}
+.full .role{animation-delay:4.7s!important}
+.full .go{animation-delay:5.2s!important;box-shadow:0 0 24px #9b1d2a88}
+/* envelope glow + burst */
+.env::after{content:"";position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#e8b84a33,transparent 65%);z-index:-1;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.6}}
+.env .wax{animation:waxpulse 2s ease-in-out infinite}
+@keyframes waxpulse{50%{box-shadow:0 0 22px #ff6b7a,0 3px 0 #0005}}
+.env.open .letter{box-shadow:0 0 50px #ffe9a8,0 0 120px #e8b84a}
+.tabs button.on .ic{filter:drop-shadow(0 0 8px #e8b84a)}
+.bigname.shim{animation:fadeup .8s 4.3s forwards,shim 5s linear infinite!important;opacity:0}
+.vault{min-height:190px}
+.vault .sealwrap{top:72px}
+.vault .cover{top:auto!important;bottom:16px!important;height:auto;display:block}
+.vault .cover{transition:none!important}.vault.show .cover{visibility:hidden!important}
+.unfurl{animation-fill-mode:backwards!important}
+
+/* ===== step reveal ===== */
+.beats{list-style:none;padding:0;margin:10px 0 0}
+.beats li{position:relative;padding:8px 0 8px 26px;border-bottom:1px dashed #c9ad7a}
+.beats li:last-child{border-bottom:0}
+.beats li::before{content:"✦";position:absolute;left:4px;top:9px;color:#c8902b}
+.beats b.tm{color:var(--wax);font-weight:600}
+.step-closed{text-align:center;padding:26px 20px}
+.step-closed h2{margin-top:6px}
+.reveal-btn{margin-top:14px;min-height:54px;padding:10px 26px;border-radius:999px;font-size:18px;background:linear-gradient(135deg,#b3263a,#7a0f1c);box-shadow:0 0 0 0 #e8b84a99;animation:callme 1.8s ease-out infinite}
+@keyframes callme{0%{box-shadow:0 0 0 0 #e8b84a99}100%{box-shadow:0 0 0 16px #e8b84a00}}
+.scroll{display:flex;justify-content:center;align-items:center;gap:0;margin:0 auto;animation:bob 3s ease-in-out infinite}
+.scroll .rod{width:14px;height:64px;border-radius:7px;background:linear-gradient(90deg,#8a5a1c,#e8b84a,#8a5a1c)}
+.scroll .paper{display:grid;place-items:center;width:64px;height:54px;background:linear-gradient(180deg,#fffaf0,#ecdcb6);font-size:28px;box-shadow:inset 0 0 10px #c9ad7a}
+.note{font-size:54px;line-height:1;color:var(--wax);display:inline-block;animation:wiggle 2.4s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-4px)}}
+.latefade{animation:fadeup .7s both;animation-delay:1.6s}
+.whisperin .whisper{animation:smoke 1s both}
+@keyframes smoke{from{opacity:0;filter:blur(8px);letter-spacing:.12em}to{opacity:1;filter:none;letter-spacing:normal}}
+.ghostcard{margin-top:22px;border:2px dashed #ffffff22;border-radius:14px;padding:20px;text-align:center;color:#ffffff40;font:24px "IM Fell English",serif}
+/* better seal */
+.vault .sealwrap{animation:sealglow 2s ease-in-out infinite;border-radius:50%}
+@keyframes sealglow{50%{box-shadow:0 0 28px 6px #ff4d5e88}}
+.vault .crack{position:absolute;inset:0;z-index:5;opacity:0;stroke-dasharray:90;stroke-dashoffset:90}
+.vault.cracking .crack{opacity:1;animation:crack .35s forwards}
+@keyframes crack{to{stroke-dashoffset:0}}
+.vault.cracking .sealwrap{animation:sealshake .35s}
+@keyframes sealshake{25%{transform:translate(-3px,1px) rotate(-4deg)}50%{transform:translate(3px,-1px) rotate(4deg)}75%{transform:translate(-2px,0)}}
+.vault.show .sealwrap{animation:none}
+.vault.show .crack{opacity:0;transition:opacity .2s}
+.vault.burst::after{content:"";position:absolute;left:50%;top:72px;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff3c4;z-index:6;animation:burst .7s ease-out forwards}
+@keyframes burst{from{transform:scale(1);opacity:1}to{transform:scale(22);opacity:0}}
+.vault .stext{opacity:1}
+.vault.show:not(.done) .stext{animation:inkin 1s .5s both}
+.vault .hide{display:block;margin-top:10px;color:#c9b58a;font-size:13px;font-style:italic}
+
+/* ===== Hogwarts theme ===== */
+.hp-font{font-family:"Cinzel","IM Fell English",serif}
+.player .card{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.5),inset 0 0 8px rgba(80,40,10,.55),0 12px 30px #000b;border-radius:3px;clip-path:polygon(0.0% 0.5%,3.8% 0.2%,7.7% 1.0%,11.5% 0.1%,15.4% 0.9%,19.2% 0.6%,23.1% 0.1%,26.9% 0.8%,30.8% 0.1%,34.6% 0.7%,38.5% 0.1%,42.3% 0.1%,46.2% 0.7%,50.0% 1.3%,53.8% 0.2%,57.7% 0.4%,61.5% 1.0%,65.4% 1.5%,69.2% 0.9%,73.1% 0.6%,76.9% 1.6%,80.8% 0.1%,84.6% 1.4%,88.5% 0.5%,92.3% 0.2%,96.2% 0.2%,100.0% 0.5%,99.2% 3.8%,99.8% 7.7%,99.4% 11.5%,99.4% 15.4%,99.6% 19.2%,99.5% 23.1%,99.9% 26.9%,99.9% 30.8%,99.8% 34.6%,99.3% 38.5%,99.6% 42.3%,99.7% 46.2%,99.4% 50.0%,99.6% 53.8%,99.7% 57.7%,99.2% 61.5%,99.3% 65.4%,99.8% 69.2%,99.4% 73.1%,99.5% 76.9%,99.2% 80.8%,99.3% 84.6%,99.7% 88.5%,99.1% 92.3%,99.9% 96.2%,100.0% 99.3%,96.2% 98.8%,92.3% 99.8%,88.5% 99.2%,84.6% 99.9%,80.8% 98.9%,76.9% 98.8%,73.1% 99.1%,69.2% 98.6%,65.4% 99.5%,61.5% 98.9%,57.7% 99.0%,53.8% 99.1%,50.0% 99.3%,46.2% 98.7%,42.3% 98.5%,38.5% 99.2%,34.6% 98.9%,30.8% 99.9%,26.9% 98.9%,23.1% 99.0%,19.2% 98.4%,15.4% 98.7%,11.5% 99.5%,7.7% 99.4%,3.8% 98.9%,0.0% 100.0%,0.4% 96.2%,0.2% 92.3%,0.1% 88.5%,0.1% 84.6%,0.7% 80.8%,0.1% 76.9%,0.2% 73.1%,0.4% 69.2%,0.8% 65.4%,0.1% 61.5%,0.4% 57.7%,0.5% 53.8%,0.8% 50.0%,0.8% 46.2%,0.8% 42.3%,0.3% 38.5%,0.4% 34.6%,0.3% 30.8%,0.8% 26.9%,0.9% 23.1%,0.1% 19.2%,0.2% 15.4%,0.2% 11.5%,0.2% 7.7%,0.5% 3.8%)}
+.player .card h2{color:#7a1420}
+.tome{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.hbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:12px 18px;border-radius:10px;text-align:left;
+ background:linear-gradient(180deg,#6b121c,#3d070d);color:#f3d27a;border:2px solid #c8962f;box-shadow:inset 0 0 0 4px #3d070d,inset 0 0 0 5px #c8962f66,0 8px 20px #000a;
+ font:600 20px "Cinzel","IM Fell English",serif;letter-spacing:.06em;text-transform:uppercase;position:relative;overflow:hidden}
+.hbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff3c455 50%,transparent 70%);transform:translateX(-120%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+.hbtn .hic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d98a,#a87a2a);color:#3d070d;font-size:22px;box-shadow:0 0 12px #e8b84a88}
+.hbtn .lbl{flex:1}
+.hbtn .lbl small{display:block;font:italic 14px "EB Garamond",serif;letter-spacing:0;text-transform:none;color:#e9c98a;margin-top:2px}
+.hbtn .chev{font-size:18px;transition:transform .3s}
+.hbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.hbtn[aria-expanded="true"]{border-radius:10px 10px 0 0}
+.hpanel{margin-top:-14px;padding:24px 22px 22px;position:relative}
+.hpanel.opening{animation:unroll .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+/* parchment letter */
+.letter{background:#efdcae url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#3b2412;box-shadow:inset 0 0 50px rgba(120,70,20,.55),inset 0 0 8px rgba(80,40,10,.6),0 12px 30px #000b;clip-path:polygon(0.0% 0.7%,3.3% 0.3%,6.7% 0.0%,10.0% 0.5%,13.3% 0.4%,16.7% 0.7%,20.0% 1.1%,23.3% 0.8%,26.7% 0.6%,30.0% 0.7%,33.3% 0.8%,36.7% 0.1%,40.0% 1.1%,43.3% 0.9%,46.7% 1.0%,50.0% 1.0%,53.3% 0.5%,56.7% 0.5%,60.0% 0.1%,63.3% 0.8%,66.7% 0.1%,70.0% 0.1%,73.3% 0.3%,76.7% 0.2%,80.0% 0.4%,83.3% 0.1%,86.7% 0.0%,90.0% 0.2%,93.3% 0.1%,96.7% 0.4%,100.0% 0.0%,99.4% 3.3%,99.6% 6.7%,99.9% 10.0%,99.8% 13.3%,99.7% 16.7%,99.7% 20.0%,99.9% 23.3%,99.4% 26.7%,99.3% 30.0%,99.7% 33.3%,99.7% 36.7%,99.9% 40.0%,99.9% 43.3%,99.8% 46.7%,99.8% 50.0%,99.4% 53.3%,99.9% 56.7%,100.0% 60.0%,99.3% 63.3%,99.6% 66.7%,99.9% 70.0%,99.6% 73.3%,100.0% 76.7%,99.6% 80.0%,99.3% 83.3%,99.4% 86.7%,99.5% 90.0%,99.8% 93.3%,99.7% 96.7%,100.0% 99.8%,96.7% 99.1%,93.3% 99.4%,90.0% 99.1%,86.7% 99.6%,83.3% 99.7%,80.0% 99.0%,76.7% 98.8%,73.3% 99.0%,70.0% 99.0%,66.7% 99.0%,63.3% 99.1%,60.0% 99.7%,56.7% 99.4%,53.3% 99.6%,50.0% 100.0%,46.7% 100.0%,43.3% 99.7%,40.0% 99.7%,36.7% 99.2%,33.3% 98.9%,30.0% 99.5%,26.7% 98.9%,23.3% 98.8%,20.0% 98.9%,16.7% 99.6%,13.3% 99.7%,10.0% 99.7%,6.7% 99.8%,3.3% 99.8%,0.0% 99.3%,0.6% 96.7%,0.6% 93.3%,0.3% 90.0%,0.5% 86.7%,0.6% 83.3%,0.1% 80.0%,0.5% 76.7%,0.7% 73.3%,0.6% 70.0%,0.5% 66.7%,0.3% 63.3%,0.1% 60.0%,0.6% 56.7%,0.2% 53.3%,0.6% 50.0%,0.7% 46.7%,0.3% 43.3%,0.3% 40.0%,0.7% 36.7%,0.5% 33.3%,0.1% 30.0%,0.1% 26.7%,0.1% 23.3%,0.7% 20.0%,0.6% 16.7%,0.1% 13.3%,0.6% 10.0%,0.7% 6.7%,0.5% 3.3%)}
+.letter::before,.letter::after{content:"";position:absolute;width:44px;height:44px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M4 56 V22 Q4 4 22 4 H56' fill='none' stroke='%23a87a2a' stroke-width='2'/><path d='M10 56 V26 Q10 10 26 10 H56' fill='none' stroke='%23a87a2a' stroke-width='1'/><circle cx='22' cy='22' r='3' fill='%23a87a2a'/><path d='M22 14 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z' fill='%23c8962f'/></svg>") no-repeat center/contain;top:10px;left:10px}
+.letter::after{left:auto;right:10px;transform:scaleX(-1)}
+.lhead{text-align:center;font:600 13px "Cinzel",serif;letter-spacing:.18em;color:#7a4a14;text-transform:uppercase;margin:4px 34px 10px}
+.lhead b{display:block;font:22px "IM Fell English",serif;letter-spacing:0;text-transform:none;color:#7a1420;margin-top:4px}
+.letter .beats li{border-bottom-color:#b8925a66}
+.letter .beats li::before{color:#a87a2a}
+.signoff{text-align:right;font:italic 16px "IM Fell English",serif;color:#7a4a14;margin-top:10px}
+/* daily prophet */
+.prophet{background:#e8e2cf url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:#1f1a14;font-family:"EB Garamond",serif;box-shadow:0 12px 30px #000b,inset 0 0 30px #00000022;clip-path:polygon(0.0% 0.4%,4.5% 0.5%,9.1% 0.1%,13.6% 0.0%,18.2% 1.0%,22.7% 0.6%,27.3% 0.5%,31.8% 0.9%,36.4% 0.4%,40.9% 0.9%,45.5% 0.8%,50.0% 0.2%,54.5% 0.3%,59.1% 0.3%,63.6% 0.2%,68.2% 0.6%,72.7% 0.3%,77.3% 0.4%,81.8% 0.1%,86.4% 0.9%,90.9% 0.4%,95.5% 0.5%,100.0% 0.6%,99.5% 4.5%,99.7% 9.1%,99.4% 13.6%,99.7% 18.2%,99.7% 22.7%,99.7% 27.3%,100.0% 31.8%,99.7% 36.4%,99.9% 40.9%,100.0% 45.5%,99.5% 50.0%,99.9% 54.5%,99.7% 59.1%,99.6% 63.6%,99.7% 68.2%,99.8% 72.7%,99.7% 77.3%,99.7% 81.8%,99.5% 86.4%,99.9% 90.9%,99.7% 95.5%,100.0% 99.8%,95.5% 99.7%,90.9% 99.2%,86.4% 99.5%,81.8% 99.4%,77.3% 99.2%,72.7% 99.1%,68.2% 99.6%,63.6% 99.4%,59.1% 99.5%,54.5% 99.5%,50.0% 99.3%,45.5% 99.5%,40.9% 99.5%,36.4% 99.5%,31.8% 99.1%,27.3% 99.3%,22.7% 99.1%,18.2% 99.1%,13.6% 99.7%,9.1% 99.4%,4.5% 99.1%,0.0% 99.2%,0.1% 95.5%,0.1% 90.9%,0.3% 86.4%,0.0% 81.8%,0.1% 77.3%,0.0% 72.7%,0.4% 68.2%,0.5% 63.6%,0.5% 59.1%,0.1% 54.5%,0.4% 50.0%,0.4% 45.5%,0.1% 40.9%,0.5% 36.4%,0.6% 31.8%,0.1% 27.3%,0.6% 22.7%,0.2% 18.2%,0.3% 13.6%,0.6% 9.1%,0.5% 4.5%);transform:rotate(-.6deg)}
+.prophet .mast{text-align:center;border-bottom:3px double #1f1a14;padding-bottom:6px;margin-bottom:8px}
+.prophet .mast b{display:block;font:30px "IM Fell English",serif;letter-spacing:.04em}
+.prophet .mast span{font:600 11px "Cinzel",serif;letter-spacing:.2em}
+.prophet .head{font:600 17px "Cinzel",serif;text-transform:uppercase;letter-spacing:.06em;margin:6px 0}
+.prophet p{font-size:18px;line-height:1.5;margin:0}
+.prophet p::first-letter{font:40px/0.9 "IM Fell English",serif;float:left;margin:4px 6px 0 0}
+/* secret envelope */
+.envl{background:linear-gradient(170deg,#e9d3a0,#cdae72);color:#3b2412;border-radius:0 0 8px 8px;box-shadow:0 12px 30px #000b,inset 0 0 30px #7a4a1444;text-align:center;overflow:hidden}
+.envl .vault{background:transparent;color:#3b2412;min-height:200px}
+.envl .vault .inside b{color:#7a1420;font-family:"Cinzel",serif;letter-spacing:.05em}
+.envl .vault .inside{background:#f6ead0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");padding:18px 16px;border-radius:4px;box-shadow:inset 0 0 20px #7a4a1444}
+.envl .vault .cover{color:#7a1420!important}
+.envl .vault .hide{color:#8a6a3a}
+.envl .sealtxt{font-family:"Cinzel",serif!important;font-weight:600}
+
+.ldot{width:10px;height:10px;border-radius:50%;background:#777;flex:none;box-shadow:0 0 0 2px #0006}
+.ldot.on{background:#4cd964;box-shadow:0 0 8px #4cd964}
+.phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.phones span{font-size:14px;padding:4px 10px;border-radius:999px;background:#ddd0b0;color:#6b5a3a}
+.phones span.on{background:#2f7a3d;color:#fff}
+.phones span.voted{background:#c8902b;color:#2a1a0e}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin-top:10px}
+.nums button{min-height:60px;font-size:24px;padding:6px}
+.glink{font-size:17px;font-weight:600;word-break:break-all;background:#00000012;border-radius:8px;padding:10px 12px;user-select:all}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;background:#1f7a45;color:#fff;text-decoration:none;font-weight:600}
+.qr{max-width:240px;margin:16px auto 0;border-radius:10px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}
+.howler.open{font-style:normal}.howler.open p{margin:0 0 10px}.howler.open p:last-child{margin:0}
+.tip{margin-top:14px;padding:12px 14px;border-left:3px solid #a87a2a;background:#7a4a1418;font-size:17px;line-height:1.5}
+.rnav{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:10px 12px;margin:0 0 6px;background:#0d1024f2;border-bottom:1px solid #ffffff22}
+.rnav a{flex:1;max-width:150px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #e8b84a;color:#e8b84a;text-decoration:none;font-weight:600;font-size:16px}
+.rnav a[aria-current]{background:#e8b84a;color:#2a1206}
+.rounds{display:grid;gap:14px;margin-top:14px}
+.rounds a{display:block;min-height:76px;padding:14px 18px;border-radius:12px;background:#8f1a26;color:#fff;text-decoration:none}
+.rounds b{display:block;font:26px/1.2 "IM Fell English",Georgia,serif}.rounds span{font-size:17px;color:#ffe2c4}
+</style>
+<main id="app"></main>
+<script>
+{
+const app=document.getElementById('app');
+const get=()=>{try{return localStorage.getItem('mm-host')==='1'}catch(e){return false}};
+function show(ok){app.innerHTML=ok?'<section class="card"><h2>Choose a round</h2><p class="meta">Then pick the number of people, and you get the link to share.</p><div class="rounds"><a href="/yule-ball/?host=1"><b>Round 1</b><span>The Yule Ball</span></a><a href="/halloween-feast-/?host=1"><b>Round 2</b><span>The Halloween Feast</span></a><a href="/yule-ball/express/?host=1"><b>Round 3</b><span>The Hogwarts Express</span></a></div></section>'
+:'<section class="card" id="gate"><h2>Host only</h2><form class="form" id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Host code" aria-label="Host code"><button type="submit">Open</button></form><p class="err" id="e"></p></section>';
+const f=document.getElementById('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();if(document.getElementById('c').value.toUpperCase().replace(/[^A-Z]/g,'')==='LEMONDROP'){try{localStorage.setItem('mm-host','1')}catch(x){}show(true);}else document.getElementById('e').textContent='That isn\'t the host code.';});}
+show(get());
+}
+</script>
+</body>
+</html>
